@@ -14,8 +14,7 @@ Needs Node.js 18 or newer. There is nothing to install.
 HOST_KEY=choose-a-secret node server.js
 ```
 
-- Host: http://localhost:3000/host?key=choose-a-secret
-- Guests: http://localhost:3000/
+- Open http://localhost:3000/ and tap **I'm the host**, then enter `choose-a-secret` as the PIN.
 
 Phones can't reach "localhost", so for a real meeting, put it online (below).
 
@@ -28,8 +27,9 @@ Phones can't reach "localhost", so for a real meeting, put it online (below).
    - Instance type: Free
    - Environment variable: `HOST_KEY` = a secret only you know
 3. Render gives you an address like `https://lamp-xyz.onrender.com`.
-   - You open: `https://lamp-xyz.onrender.com/host?key=YOUR_SECRET`
-   - Guests open: `https://lamp-xyz.onrender.com/` (your panel shows this link and a QR code)
+   - Everyone, host included, opens `https://lamp-xyz.onrender.com/`
+   - The host taps **I'm the host** (or the **Host** button at the top) and enters the PIN, which is your `HOST_KEY`. That browser remembers it, so next time the controls are simply there. Use **Sign out as host** on a shared computer.
+   - After 5 wrong PIN tries, that connection is locked out for 10 minutes.
 
 Free Render services go to sleep when unused. Open the host link about 5 minutes before the event to wake it up. Don't restart the service during the event: the ceremony's progress is kept in memory.
 
@@ -37,7 +37,7 @@ Railway or Fly.io work the same way: any host that runs `node server.js` and set
 
 ## On the day
 
-1. Open the host link and set the title, number of wicks, and "Last wick lit by everyone together".
+1. Open the link, tap **I'm the host** (first time only), and set the title, number of wicks, and "Last wick lit by everyone together".
 2. Share your screen in the meeting and click **Show join code**: everyone scans the QR code or types the link. Paste the link in the meeting chat too.
 3. Guests type their name and appear in your panel. **Hide panel** before you start, so the screen share is clean. Show it again whenever you need to call someone.
 4. Call each VIP in turn. For a VIP who isn't on their phone, add their name under "Not on their phone?" and rub and flick the lamp on your own screen for them.

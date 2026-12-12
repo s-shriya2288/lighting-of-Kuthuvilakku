@@ -23,6 +23,22 @@ const nextFree = () => { for (let i = 0; i < S.n; i++) if (!S.lit[i] && i !== la
 const holders = () => [...guests.values()].filter(g => g.held).length + (S.hostHeld ? 1 : 0);
 const rid = () => crypto.randomBytes(5).toString('hex');
 
+// Host PIN checks, with a lockout after repeated wrong tries from one address.
+const fails = new Map(); // ip -> {n, until}
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+function checkKey(req, key) {
+  if (!key) return false;
+  const ip = ipOf(req), f = fails.get(ip), now = Date.now();
+  if (f && f.until > now) return 'locked';
+  const a = Buffer.from(String(key)), b = Buffer.from(KEY);
+  const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+  if (ok) { fails.delete(ip); return true; }
+  const n = (f && f.until <= now && f.n >= 5 ? 0 : (f ? f.n : 0)) + 1;
+  fails.set(ip, {n, until: n >= 5 ? now + 10 * 60 * 1000 : 0});
+  return false;
+}
+setInterval(() => { const now = Date.now(); for (const [ip, f] of fails) if (f.until && f.until < now) fails.delete(ip); }, 60000);
+
 function pub() {
   return {v: S.v, title: S.title, sub: S.sub, n: S.n, together: S.together, lit: S.lit, call: S.call, all: S.all,
     cdLeft: S.cdEnd ? Math.max(0, S.cdEnd - Date.now()) : 0, hostHeld: S.hostHeld, holders: holders(),
@@ -144,7 +160,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}); return res.end(PAGE);
   }
   if (req.method === 'GET' && u.pathname === '/events') {
-    const isHost = u.searchParams.get('key') === KEY;
+    const isHost = checkKey(req, u.searchParams.get('key')) === true;
     let g = u.searchParams.get('g');
     if (!g || !/^[a-z0-9]{6,24}$/.test(g)) g = null;
     if (g && !isHost) {
@@ -161,12 +177,22 @@ const server = http.createServer((req, res) => {
     req.on('close', () => { clients.delete(c); const gg = c.g && guests.get(c.g); if (gg) { gg.conns--; gg.seen = Date.now(); if (gg.conns <= 0) { gg.x = gg.y = null; } bcast(); } });
     return;
   }
+  if (req.method === 'POST' && u.pathname === '/verify') {
+    let body = '';
+    req.on('data', d => { body += d; if (body.length > 1024) req.destroy(); });
+    req.on('end', () => {
+      let b = {}; try { b = JSON.parse(body); } catch (e) {}
+      const r = checkKey(req, b && b.key);
+      res.writeHead(200, {'Content-Type': 'application/json'}); res.end(JSON.stringify({ok: r === true, locked: r === 'locked'}));
+    });
+    return;
+  }
   if (req.method === 'POST' && u.pathname === '/act') {
     let body = '';
     req.on('data', d => { body += d; if (body.length > 4096) req.destroy(); });
     req.on('end', () => {
       let b; try { b = JSON.parse(body); } catch (e) { res.writeHead(400); return res.end('{}'); }
-      const out = act(b || {}, b && b.key === KEY);
+      const out = act(b || {}, !!(b && b.key) && checkKey(req, b.key) === true);
       res.writeHead(out.ok ? 200 : 403, {'Content-Type': 'application/json'}); res.end(JSON.stringify(out));
     });
     return;
@@ -176,5 +202,5 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log(`Lamp lighting running on port ${PORT}`);
   console.log(`Guests open:  /`);
-  console.log(`Host opens:   /host?key=${KEY}`);
+  console.log(process.env.HOST_KEY ? 'Host PIN: set from HOST_KEY' : `Host PIN (random, set HOST_KEY to choose your own): ${KEY}`);
 });
