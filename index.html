@@ -93,17 +93,12 @@ li button{min-height:40px;padding:0 12px;font-size:14px;flex:none}
 .lantern i{display:block;margin:0 auto;width:26px;height:34px;border-radius:40% 40% 30% 30%/50% 50% 25% 25%;background:radial-gradient(circle at 50% 75%,#fff4c2 0%,#ffb21a 35%,#e8451c 100%);box-shadow:0 0 18px 6px rgba(255,150,30,.45)}
 .lantern span{display:block;font-size:13px;color:var(--ink);margin-top:4px;white-space:nowrap;text-shadow:0 1px 3px #000}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}8%{opacity:1}80%{opacity:.9}100%{transform:translate(var(--dx),-85vh);opacity:0}}
-/* guest's own lamp sheet */
-#sheet{position:fixed;inset:0;z-index:10;display:none;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(90% 60% at 50% 55%,#5a1016,#1c0408);text-align:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));touch-action:none}
-#sheet.show{display:grid}
-#sheet h2{font:400 clamp(26px,6vw,40px)/1.1 Marcellus,serif;margin:0}
-#sheet p{margin:8px auto 0;max-width:30em;color:var(--mute);font-size:17px}
-#sheet p b{color:var(--gold)}
-#mylamp{width:min(92vw,520px);height:100%;max-height:60vh;margin:auto;display:block;cursor:grab}
-#mylamp.shake{animation:shake .25s linear infinite}
-@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
-#mylamp.fly #myflame{transition:transform .8s cubic-bezier(.5,0,.8,.3),opacity .8s;transform:translate(0,-700px) scale(.4);opacity:0}
-#ring{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:300px 250px;transition:stroke-dashoffset .15s}
+#stage.carry{touch-action:none;cursor:grab}
+#stage.carry.drag{cursor:grabbing}
+.hname{font:600 16px Hind,sans-serif;fill:var(--gold);text-anchor:middle;paint-order:stroke;stroke:#2a070b;stroke-width:4px}
+#help{display:none}#help.show{display:inline-flex;align-items:center}
+.music{display:grid;gap:8px}.music input[type=file]{padding:8px;min-height:44px}
+.music .row button{flex:1}
 .spark{position:fixed;width:6px;height:6px;border-radius:50%;background:#ffe39a;box-shadow:0 0 8px 2px #ffb21a;pointer-events:none;z-index:11;animation:spk .9s ease-out forwards}
 @keyframes spk{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 #gate{position:fixed;inset:0;z-index:12;display:none;place-items:center;background:radial-gradient(90% 60% at 50% 40%,#5a1016,#1c0408);padding:20px}
@@ -121,7 +116,7 @@ li button{min-height:40px;padding:0 12px;font-size:14px;flex:none}
 #pin #perr{color:#ff9a7a;min-height:24px;margin:10px 0 0}
 #pin button{width:100%;margin-top:10px}
 @media(max-width:820px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,62%) minmax(0,1fr)}#panel{border-left:0;border-top:1px solid var(--line)}#app.nopanel{grid-template-rows:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.fk,.target .tg,.star,.orb,#mylamp.shake{animation:none}.fg{transition:none}.petal,.lantern,.spark{display:none}}
+@media(prefers-reduced-motion:reduce){.fk,.target .tg,.star,.orb,.fg{transition:none}.petal,.lantern,.spark{display:none}}
 </style>
 </head>
 <body>
@@ -140,6 +135,18 @@ li button{min-height:40px;padding:0 12px;font-size:14px;flex:none}
         <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a12"/><stop offset=".45" stop-color="#ffb21a"/><stop offset="1" stop-color="#fff3c4"/></linearGradient>
         <path id="flame" d="M0,0 C-10,-4 -11,-20 -5,-32 C-2,-39 0,-46 0,-54 C3,-45 7,-38 8,-30 C12,-17 9,-3 0,0Z"/>
         <path id="core" d="M0,0 C-5,-2 -5,-12 -2,-18 C-1,-22 0,-25 0,-28 C1,-23 3,-20 4,-16 C5,-9 4,-2 0,0Z"/>
+        <g id="genie">
+          <ellipse cx="-62" cy="56" rx="22" ry="5" fill="#000" opacity=".35"/>
+          <path d="M-74,52 L-50,52 L-55,42 L-69,42Z" fill="url(#br)"/>
+          <path d="M-2,2 L4,6 C-6,22 -18,30 -30,32 L-34,20 C-20,18 -10,12 -2,2Z" fill="url(#br)" stroke="#6b4510" stroke-width=".8"/>
+          <ellipse cx="-62" cy="29" rx="40" ry="16" fill="url(#br)" stroke="#6b4510" stroke-width=".8"/>
+          <path d="M-92,26 C-80,34 -44,34 -32,26" fill="none" stroke="#ffe39a" stroke-width="1.2" opacity=".7"/>
+          <path d="M-100,22 C-124,14 -124,46 -98,38" fill="none" stroke="#c8942e" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="-62" cy="14" rx="18" ry="5" fill="#e8c069" stroke="#6b4510" stroke-width=".8"/>
+          <circle cx="-62" cy="7" r="5" fill="#ffe39a" stroke="#6b4510" stroke-width=".8"/>
+          <rect x="-1.5" y="-6" width="3" height="8" fill="#2b1a0c"/>
+          <g class="fk" transform="translate(0,-5) scale(.6)"><use href="#flame" class="fo"/><use href="#core" class="fi"/></g>
+        </g>
       </defs>
       <g id="stars"></g>
       <circle id="aura" cx="300" cy="190" r="340" fill="url(#glow)" opacity="0" style="transition:opacity 1.5s"/>
@@ -163,9 +170,10 @@ li button{min-height:40px;padding:0 12px;font-size:14px;flex:none}
       <path d="M300,28 C320,48 320,66 300,76 C280,66 280,48 300,28Z" fill="url(#br)" stroke="#6b4510"/>
       <g id="wicks"></g>
       <g id="orbits"></g>
+      <g id="hands" pointer-events="none"></g>
       <g id="fx" pointer-events="none"></g>
     </svg>
-    <div id="bar"><div id="msg">Connecting…</div><button id="cheer" type="button" hidden>Release a lantern</button></div>
+    <div id="bar"><div id="msg">Connecting…</div><button id="help" type="button" class="pri">Light it for me</button><button id="cheer" type="button" hidden>Release a lantern</button></div>
     <div id="tools">
       <span id="live"><i></i><span id="livetx">Connecting…</span></span>
       <button id="showjoin" type="button" hidden>Show join code</button>
@@ -203,33 +211,20 @@ li button{min-height:40px;padding:0 12px;font-size:14px;flex:none}
     <ul id="manual"></ul>
     <p class="note">"Light for them" opens the lamp on your screen. Rub and flick it for them while they watch.</p>
 
+    <h2>Music</h2>
+    <div class="music">
+      <label for="song" style="margin:0">Your song file (mp3, plays from this laptop)</label>
+      <input type="file" id="song" accept="audio/*">
+      <div class="row"><button id="mplay" type="button" class="pri" disabled>Play song</button><button id="drone" type="button">Play tanpura &amp; bells</button></div>
+      <label for="vol" style="margin:4px 0 0">Volume</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.8">
+      <p class="note">In Zoom, tick "Share sound" when you share your screen. In Meet, share a tab and tick "Also share tab audio".</p>
+    </div>
+
     <h2>Lit so far</h2>
     <ul id="litlog"></ul>
     <div class="row" style="margin-top:14px"><button id="rs" type="button">Reset ceremony</button><button id="signout" type="button">Sign out as host</button></div>
     <p class="note">Sign out if this is a shared computer.</p>
   </aside>
-</div>
-
-<div id="sheet" aria-live="polite">
-  <div><h2 id="shh">Your turn to light the lamp</h2><p id="shp">Rub the lamp, or keep tapping it, to wake its flame.</p></div>
-  <svg id="mylamp" viewBox="0 0 600 420" role="button" tabindex="0" aria-label="Your lamp. Rub or tap to light it.">
-    <circle cx="300" cy="250" r="190" fill="url(#glow)" id="myglow" opacity="0"/>
-    <circle cx="300" cy="250" r="200" fill="none" stroke="#ffb21a" stroke-opacity=".18" stroke-width="6"/>
-    <circle id="ring" cx="300" cy="250" r="200" stroke-dasharray="1257" stroke-dashoffset="1257"/>
-    <g transform="translate(500,190) scale(3.2)">
-      <ellipse cx="-62" cy="56" rx="22" ry="5" fill="#000" opacity=".4"/>
-      <path d="M-74,52 L-50,52 L-55,42 L-69,42Z" fill="url(#br)"/>
-      <path d="M-2,2 L4,6 C-6,22 -18,30 -30,32 L-34,20 C-20,18 -10,12 -2,2Z" fill="url(#br)" stroke="#6b4510" stroke-width=".6"/>
-      <ellipse cx="-62" cy="29" rx="40" ry="16" fill="url(#br)" stroke="#6b4510" stroke-width=".6"/>
-      <path d="M-92,26 C-80,34 -44,34 -32,26" fill="none" stroke="#ffe39a" stroke-width="1" opacity=".7"/>
-      <path d="M-100,22 C-124,14 -124,46 -98,38" fill="none" stroke="#c8942e" stroke-width="6" stroke-linecap="round"/>
-      <ellipse cx="-62" cy="14" rx="18" ry="5" fill="#e8c069" stroke="#6b4510" stroke-width=".6"/>
-      <circle cx="-62" cy="7" r="5" fill="#ffe39a" stroke="#6b4510" stroke-width=".6"/>
-      <rect x="-1.5" y="-6" width="3" height="8" fill="#2b1a0c"/>
-      <g id="myflame" style="transform:scale(0);transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)"><g class="fk" transform="translate(0,-5) scale(.6)"><use href="#flame" class="fo"/><use href="#core" class="fi"/></g></g>
-    </g>
-  </svg>
-  <div class="row" style="justify-content:center"><button id="send" type="button" class="pri" hidden>Send my flame</button><button id="later" type="button" hidden>Not now</button></div>
 </div>
 
 <div id="gate"><form id="gf"><h2>Lighting of the lamp</h2><p>Enter your name to join the ceremony.</p><input id="gname" maxlength="60" placeholder="Your name" autocomplete="name" required aria-label="Your name"><button type="submit" class="pri">Join</button><button type="button" class="link" id="imhost">I'm the host</button></form></div>
@@ -381,7 +376,7 @@ function render() {
     if (i === lastW() && $('orbits').childElementCount) { converge(p, go); } else comet({x: p.x, y: p.y - 8}, {x: 300, y: 690}, 1100, go);
   });
   first = false;
-  paint(); drawOrbits(); renderMsg(); renderSheet(); if (host) renderPanel();
+  paint(); drawOrbits(); renderCarry(); renderMsg(); if (host) renderPanel();
 }
 let converging = false;
 function converge(p, done) {
@@ -409,71 +404,90 @@ function paint() {
 function renderMsg() {
   const m = $('msg');
   if (allLit()) { m.innerHTML = 'Every wick is lit. Thank you all.'; return; }
+  if (S.all && mode) { m.innerHTML = '<b>Everyone\u2019s turn.</b> Drag your lamp to the glowing wick.'; return; }
   if (S.all) { m.innerHTML = S.cdLeft ? '<b>Here it comes…</b>' : `<b>${S.holders}</b> flame${S.holders === 1 ? '' : 's'} gathered around the last wick${host ? '' : (sent === S.all.id ? '. Yours is one of them.' : '.')}`; return; }
-  if (S.call) { m.innerHTML = myCall() ? '<b>Your turn.</b> Light your lamp.' : `<b>${esc(S.call.name)}</b> is lighting wick ${S.call.wick + 1}…`; return; }
+  if (S.call) { m.innerHTML = myCall() ? (host ? `Drag the lamp to the glowing wick for <b>${esc(S.call.name)}</b>.` : '<b>Your turn.</b> Drag your lamp up to the glowing wick.') : `<b>${esc(S.call.name)}</b> is lighting wick ${S.call.wick + 1}…`; return; }
   m.innerHTML = host ? 'Call a VIP from the panel to begin.' : 'The ceremony will begin shortly. Keep this page open.';
 }
 
-/* the guest's own lamp: rub, ignite, flick */
-let rub = 0, ignited = false, mode = null, lastPt = null, swipe = null, dismissed = null;
-const RUB = 1600;
-function wantSheet() {
+/* carrying your lamp to the wick */
+let mode = null, dismissed = null, me = null, drag = null, lastSend = 0, others = {c: [], h: []}, auto = null;
+const LS = 1.25;  // carried lamp scale on the stage
+function wantCarry() {
   if (allLit()) return null;
-  if (myCall() && sent !== S.call.id) return {k: 'call', id: S.call.id};
-  if (S.all && !S.cdLeft && sent !== S.all.id && dismissed !== S.all.id && (!host || S.hostWants === S.all.id)) return {k: 'all', id: S.all.id};
+  if (myCall() && sent !== S.call.id) return {k: 'call', id: S.call.id, wick: S.call.wick};
+  if (S.all && !S.cdLeft && sent !== S.all.id && dismissed !== S.all.id && (!host || S.hostWants === S.all.id)) return {k: 'all', id: S.all.id, wick: S.all.wick};
   return null;
 }
-function renderSheet() {
-  const w = wantSheet(), sh = $('sheet');
-  if (!w) { if (sh.classList.contains('show') && !$('mylamp').classList.contains('fly')) sh.classList.remove('show'); mode = null; return; }
-  if (mode && mode.id === w.id) return;
-  mode = w; rub = 0; ignited = false; $('mylamp').classList.remove('fly', 'shake'); $('myflame').style.transform = 'scale(0)'; $('myglow').setAttribute('opacity', '0'); $('ring').style.strokeDashoffset = '1257';
-  $('shh').textContent = w.k === 'call' ? (host ? `Light the lamp for ${S.call.name}` : 'Your turn to light the lamp') : 'Light the last wick together';
-  $('shp').innerHTML = 'Rub the lamp, or keep tapping it, to wake its flame.';
-  $('send').hidden = true; $('later').hidden = w.k !== 'all';
-  sh.classList.add('show');
+function renderCarry() {
+  const w = wantCarry();
+  if (!w) { mode = null; me = null; drag = null; cancelAuto(); }
+  else if (!mode || mode.id !== w.id) { mode = w; me = {x: w.k === 'all' ? 140 + Math.random() * 320 : 300, y: 600}; sendPos(true); }
+  $('stage').classList.toggle('carry', !!mode);
+  $('help').classList.toggle('show', !!mode);
+  drawHands();
 }
-function addRub(d) {
-  if (ignited || !mode) return;
-  rub = Math.min(RUB, rub + d);
-  $('ring').style.strokeDashoffset = String(1257 * (1 - rub / RUB));
-  $('myglow').setAttribute('opacity', (rub / RUB * .8).toFixed(2));
-  if (Math.random() < .25) sparkAt(lastPt);
-  if (rub >= RUB) ignite();
+function lampAt(x, y, sc, name) {
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc})"><use href="#genie"/></g>` + (name ? `<text class="hname" x="${(x - 60 * sc).toFixed(1)}" y="${(y + 82 * sc).toFixed(1)}">${esc(name)}</text>` : '');
 }
-function ignite() {
-  ignited = true; $('ring').style.strokeDashoffset = '0'; $('mylamp').classList.remove('shake'); $('myflame').style.transform = 'scale(1)'; bell(false);
-  for (let i = 0; i < 16; i++) sparkAt(null);
-  $('shp').innerHTML = '<b>Your lamp is lit.</b> Flick it upward to send your flame to the big lamp.';
-  $('send').hidden = false;
-  if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+function drawHands() {
+  let h = '';
+  const self = host ? 'host' : G;
+  for (const p of others.c) {
+    if (p.id === self || typeof p.x !== 'number' || typeof p.y !== 'number') continue;
+    h += lampAt(Math.min(600, Math.max(0, p.x)), Math.min(680, Math.max(0, p.y)), S.all ? .8 : 1, S.call && p.id === S.call.gid ? (p.name || S.call.name) : '');
+  }
+  if (mode && me) h += lampAt(me.x, me.y, LS, '');
+  $('hands').innerHTML = h;
 }
-function sparkAt(pt) {
-  if (reduce) return;
-  const r = $('mylamp').getBoundingClientRect(), s = document.createElement('div');
-  s.className = 'spark'; s.style.left = (pt ? pt.x : r.left + r.width * .55) + 'px'; s.style.top = (pt ? pt.y : r.top + r.height * .4) + 'px';
-  s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px'); s.style.setProperty('--dy', (-Math.random() * 120 - 20) + 'px');
-  document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+function sendPos(force) {
+  if (!me) return;
+  const now = performance.now(); if (!force && now - lastSend < 70) return; lastSend = now;
+  post(host ? 'hostpos' : 'pos', {x: Math.round(me.x), y: Math.round(me.y)});
 }
-function sendFlame() {
-  if (!ignited || !mode) return;
-  const m = mode; sent = m.id; whoosh();
-  $('mylamp').classList.add('fly');
-  if (m.k === 'call') post(host ? 'hostlight' : 'light', {wick: S.call ? S.call.wick : 0});
+function target() { if (!mode) return null; const p = wickPos(mode.wick, S.n); return {x: p.x, y: p.y - 10}; }
+function checkTouch() {
+  const t = target(); if (!t || !me) return;
+  if (Math.hypot(me.x - t.x, me.y - t.y) < 30) lightMine();
+}
+function lightMine() {
+  if (!mode) return;
+  const m = mode; sent = m.id; mode = null; drag = null; cancelAuto();
+  bell(false); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  if (m.k === 'call') post(host ? 'hostlight' : 'light', {wick: m.wick});
   else post(host ? 'hosthold' : 'hold');
-  setTimeout(() => { $('sheet').classList.remove('show'); $('mylamp').classList.remove('fly'); mode = null; render(); }, 900);
+  me = null; $('stage').classList.remove('carry', 'drag'); $('help').classList.remove('show'); drawHands(); render();
 }
-const lamp = $('mylamp');
-lamp.addEventListener('pointerdown', e => { lamp.setPointerCapture(e.pointerId); lastPt = {x: e.clientX, y: e.clientY}; swipe = {y: e.clientY, t: performance.now()}; if (!ignited) { lamp.classList.add('shake'); addRub(90); } });
-lamp.addEventListener('pointermove', e => { if (!lastPt) return; const d = Math.hypot(e.clientX - lastPt.x, e.clientY - lastPt.y); lastPt = {x: e.clientX, y: e.clientY}; if (!ignited) addRub(d); });
-lamp.addEventListener('pointerup', e => {
-  lamp.classList.remove('shake');
-  if (ignited && swipe && swipe.y - e.clientY > 50 && performance.now() - swipe.t < 900) sendFlame();
-  lastPt = null; swipe = null;
+function toSvg(e) {
+  const svg = $('stage'), m = svg.getScreenCTM(); if (!m) return null;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()); return {x: q.x, y: q.y};
+}
+const stage = $('stage');
+stage.addEventListener('pointerdown', e => {
+  if (!mode || !me) return; const p = toSvg(e); if (!p) return;
+  cancelAuto(); stage.setPointerCapture(e.pointerId); stage.classList.add('drag');
+  drag = {dx: me.x - p.x, dy: me.y - p.y}; e.preventDefault();
 });
-lamp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ignited) sendFlame(); else addRub(160); } });
-$('send').addEventListener('click', sendFlame);
-$('later').addEventListener('click', () => { if (mode) dismissed = mode.id; S.hostWants = null; $('sheet').classList.remove('show'); mode = null; render(); });
+stage.addEventListener('pointermove', e => {
+  if (!drag || !me) return; const p = toSvg(e); if (!p) return;
+  me = {x: Math.min(600, Math.max(0, p.x + drag.dx)), y: Math.min(680, Math.max(0, p.y + drag.dy))};
+  drawHands(); sendPos(false); checkTouch();
+});
+const endDrag = () => { drag = null; stage.classList.remove('drag'); sendPos(true); };
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+function cancelAuto() { if (auto) { cancelAnimationFrame(auto); auto = null; } }
+$('help').addEventListener('click', () => {
+  if (!mode || !me) return; cancelAuto();
+  const from = {...me}, to = target(), t0 = performance.now(), dur = reduce ? 1 : 1600;
+  const step = now => {
+    if (!mode) return;
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2;
+    me = {x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e - Math.sin(Math.PI * t) * 60};
+    drawHands(); sendPos(false);
+    if (t >= 1) { auto = null; lightMine(); } else auto = requestAnimationFrame(step);
+  };
+  auto = requestAnimationFrame(step);
+});
 
 /* host panel */
 function renderPanel() {
@@ -505,6 +519,8 @@ $('panel').addEventListener('click', e => {
   else if (b.id === 'ac') post('cancelall');
   else if (b.id === 'go') post('go');
   else if (b.id === 'hw') { S.hostWants = S.all && S.all.id; dismissed = null; render(); }
+  else if (b.id === 'mplay') toggleSong();
+  else if (b.id === 'drone') toggleDrone();
   else if (b.id === 'cx') post('cancel');
   else if (b.id === 'copy') { navigator.clipboard && navigator.clipboard.writeText(joinUrl).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy link', 1500); }).catch(() => {}); }
   else if (b.dataset.call) post('call', {gid: b.dataset.call});
@@ -557,12 +573,42 @@ function connect() {
     render();
   });
   es.addEventListener('roster', e => { roster = JSON.parse(e.data); if (host) renderPanel(); });
+  es.addEventListener('pos', e => { try { const d = JSON.parse(e.data); others = {c: Array.isArray(d.c) ? d.c.slice(0, 150) : [], h: Array.isArray(d.h) ? d.h : []}; drawHands(); } catch (x) {} });
   es.addEventListener('cheer', e => { const d = JSON.parse(e.data); lantern(d.name); });
   es.onopen = () => { $('live').classList.add('on'); $('livetx').textContent = host ? 'Live' : 'Connected'; };
   es.onerror = () => { $('live').classList.remove('on'); $('livetx').textContent = 'Reconnecting…'; };
 }
 $('gf').addEventListener('submit', e => { e.preventDefault(); const v = $('gname').value.trim().slice(0, 60); if (!v) return; myName = v; store.set('lamp-name', v); post('name', {name: v}); $('gate').classList.remove('show'); bell(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('join').classList.remove('show'); });
+
+/* music: host's own song file, or a generated tanpura drone with bells */
+const song = new Audio(); song.loop = true; let songUrl = null, droneNodes = null;
+$('song').addEventListener('change', () => {
+  const f = $('song').files[0]; if (!f) return;
+  if (songUrl) URL.revokeObjectURL(songUrl); songUrl = URL.createObjectURL(f); song.src = songUrl;
+  $('mplay').disabled = false; $('mplay').textContent = 'Play song';
+});
+song.addEventListener('play', () => $('mplay').textContent = 'Pause song');
+song.addEventListener('pause', () => $('mplay').textContent = 'Play song');
+function toggleSong() { if (!song.src) return; if (song.paused) { song.volume = +$('vol').value; song.play().catch(() => {}); } else song.pause(); }
+function toggleDrone() {
+  if (droneNodes) { const {g, timer} = droneNodes; clearInterval(timer); g.gain.setTargetAtTime(0, ac.currentTime, .6); setTimeout(() => droneNodes && droneNodes.stop(), 2500); droneNodes = null; $('drone').textContent = 'Play tanpura & bells'; return; }
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination); g.gain.setTargetAtTime(+$('vol').value * .5, ac.currentTime, 1.2);
+  const oscs = [];
+  // Sa (C3), Pa, upper Sa: a simple tanpura-like drone with slow shimmer
+  [[130.81, .5], [196, .32], [261.63, .28], [130.81 * 2.002, .12], [65.41, .3]].forEach(([f, a]) => {
+    const o = ac.createOscillator(), og = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f; og.gain.value = a * .18;
+    lfo.frequency.value = .15 + Math.random() * .25; lg.gain.value = a * .08; lfo.connect(lg).connect(og.gain);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    o.connect(og).connect(lp).connect(g); o.start(); lfo.start(); oscs.push(o, lfo);
+  });
+  const timer = setInterval(() => { if (sound) bell(Math.random() < .3); }, 5200);
+  droneNodes = {g, timer, stop: () => { oscs.forEach(o => { try { o.stop(); } catch (e) {} }); g.disconnect(); }};
+  $('drone').textContent = 'Stop tanpura & bells';
+}
+$('vol').addEventListener('input', () => { song.volume = +$('vol').value; if (droneNodes) droneNodes.g.gain.setTargetAtTime(+$('vol').value * .5, ac.currentTime, .2); });
 
 function openPin(err) { $('perr').textContent = err || ''; $('pinin').value = ''; $('pin').classList.add('show'); setTimeout(() => $('pinin').focus(), 50); }
 $('imhost').addEventListener('click', () => openPin(''));

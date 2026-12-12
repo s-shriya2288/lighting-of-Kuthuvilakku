@@ -75,7 +75,7 @@ function lightWick(i, name) {
   if (i == null || i < 0 || i >= S.n || S.lit[i] || i === lastW()) i = nextFree();
   if (i === -1) return;
   S.lit[i] = {name: clean(name, 60) || 'Guest'};
-  S.call = null; host.x = host.y = null; bcast();
+  S.call = null; host.x = host.y = null; for (const g of guests.values()) g.x = g.y = null; bcast();
 }
 function endAll() { S.all = null; S.cdEnd = 0; S.hostHeld = false; for (const g of guests.values()) g.held = false; clearTimeout(cdTimer); }
 
@@ -135,7 +135,7 @@ function act(b, isHost) {
       lightWick(num(b.wick, 0, 8), S.call ? S.call.name : (clean(b.name, 60) || 'Host'));
       return {ok: true};
     }
-    case 'openall': if (lastW() !== -1 && !S.lit[lastW()]) { S.call = null; endAll(); S.all = {id: rid(), wick: lastW()}; } break;
+    case 'openall': if (lastW() !== -1 && !S.lit[lastW()]) { S.call = null; endAll(); for (const g of guests.values()) g.x = g.y = null; host.x = host.y = null; S.all = {id: rid(), wick: lastW()}; } break;
     case 'hosthold': if (S.all && !S.cdEnd) S.hostHeld = true; break;
     case 'cancelall': endAll(); break;
     case 'go': {

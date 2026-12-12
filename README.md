@@ -2,8 +2,9 @@
 
 The host shares their screen in Zoom or Meet. Guests open a link on their own phone or laptop, with no sign-in.
 
-- **VIP wicks:** the host calls a VIP. Their phone shows a genie lamp. They rub it (or keep tapping it) until it lights, then flick it upward. A spark flies across the shared screen and lights their wick.
-- **Last wick, everyone together:** the host opens it to all guests. Each guest lights and flicks their own lamp, and their spark joins the ones circling the last wick. The host presses **Light together · 3-2-1**, all the sparks rush in, and the finale plays: the rangoli blooms, petals fall and lanterns rise.
+- **VIP wicks:** the host calls a VIP. A lit genie lamp appears on their phone. They drag it up to the glowing wick, and it catches fire when the lamp's spout touches it. Everyone watching the shared screen sees the lamp move live. **Light it for me** carries the lamp automatically for anyone who finds dragging hard.
+- **Last wick, everyone together:** the host opens it to all guests. Every guest drags their own lamp to the last wick, and their flame joins the sparks circling it. The host presses **Light together · 3-2-1**, all the sparks rush in, and the finale plays: the rangoli blooms, petals fall and lanterns rise.
+- **Music:** in the host panel, choose your own song file to play from the host's laptop, or use the built-in tanpura drone with temple bells. In Zoom, tick "Share sound" when sharing your screen.
 - Any guest can tap **Release a lantern** to send a glowing lantern with their name across the screen.
 
 ## Run it on your computer
@@ -40,5 +41,5 @@ Railway or Fly.io work the same way: any host that runs `node server.js` and set
 1. Open the link, tap **I'm the host** (first time only), and set the title, number of wicks, and "Last wick lit by everyone together".
 2. Share your screen in the meeting and click **Show join code**: everyone scans the QR code or types the link. Paste the link in the meeting chat too.
 3. Guests type their name and appear in your panel. **Hide panel** before you start, so the screen share is clean. Show it again whenever you need to call someone.
-4. Call each VIP in turn. For a VIP who isn't on their phone, add their name under "Not on their phone?" and rub and flick the lamp on your own screen for them.
+4. Call each VIP in turn. For a VIP who isn't on their phone, add their name under "Not on their phone?" and drag the lamp on your own screen for them.
 5. Click **Open last wick to everyone**. Watch the count, then press **Light together · 3-2-1**.
