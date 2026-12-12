@@ -1,0 +1,8 @@
+{
+  "name": "lamp-lighting-live",
+  "version": "1.0.0",
+  "description": "Virtual lamp lighting for online conference inaugurations",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

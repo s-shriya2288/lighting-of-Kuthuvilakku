@@ -1,0 +1,180 @@
+// Virtual lamp lighting: live server. No dependencies: node server.js
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+
+const PORT = process.env.PORT || 3000;
+const KEY = process.env.HOST_KEY || crypto.randomBytes(4).toString('hex');
+const PAGE = fs.readFileSync(path.join(__dirname, 'index.html'));
+const MAX_GUESTS = 2000;
+
+let S = fresh();
+function fresh() {
+  return {v: Date.now(), title: 'Annual Conference 2026', sub: 'Inauguration · Lighting of the lamp', n: 5, together: true,
+    lit: [], call: null, all: null, cdEnd: 0, hostHeld: false};
+}
+const guests = new Map();   // id -> {name, x, y, held, conns, seen}
+const clients = new Set();  // {res, host, g}
+let host = {x: null, y: null};
+let posDirty = false, cdTimer = null, lastCheer = 0;
+
+const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
+const num = (v, a, b) => { v = Number(v); return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : null; };
+const lastW = () => S.together && S.n > 1 ? S.n - 1 : -1;
+const nextFree = () => { for (let i = 0; i < S.n; i++) if (!S.lit[i] && i !== lastW()) return i; return -1; };
+const holders = () => [...guests.values()].filter(g => g.held).length + (S.hostHeld ? 1 : 0);
+const rid = () => crypto.randomBytes(5).toString('hex');
+
+function pub() {
+  return {v: S.v, title: S.title, sub: S.sub, n: S.n, together: S.together, lit: S.lit, call: S.call, all: S.all,
+    cdLeft: S.cdEnd ? Math.max(0, S.cdEnd - Date.now()) : 0, hostHeld: S.hostHeld, holders: holders(),
+    online: [...guests.values()].filter(g => g.conns > 0).length};
+}
+const roster = () => [...guests].map(([id, g]) => ({id, name: g.name, on: g.conns > 0}));
+function send(c, ev, d) { try { c.res.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`); } catch (e) {} }
+function bcast() {
+  S.v = Date.now();
+  const p = pub(), r = roster();
+  for (const c of clients) { send(c, 'state', p); if (c.host) send(c, 'roster', r); }
+  posDirty = true;
+}
+function positions() {
+  const c = [], h = [];
+  if (S.call) {
+    const src = S.call.gid === 'host' ? host : guests.get(S.call.gid);
+    if (src && src.x != null) c.push({id: S.call.gid, x: src.x, y: src.y, name: S.call.name});
+  }
+  if (S.all) {
+    for (const [id, g] of guests) {
+      if (g.held) h.push(id);
+      else if (g.conns > 0 && g.x != null && c.length < 150) c.push({id, x: g.x, y: g.y});
+    }
+    if (S.hostHeld) h.push('host'); else if (host.x != null) c.push({id: 'host', x: host.x, y: host.y});
+  }
+  return {c, h};
+}
+setInterval(() => { if (!posDirty) return; posDirty = false; const p = positions(); for (const c of clients) send(c, 'pos', p); }, 100);
+setInterval(() => { for (const c of clients) { try { c.res.write(': ping\n\n'); } catch (e) {} } }, 20000);
+setInterval(() => { const t = Date.now() - 30 * 60 * 1000; for (const [id, g] of guests) if (g.conns <= 0 && g.seen < t) guests.delete(id); }, 60000);
+
+function lightWick(i, name) {
+  if (i == null || i < 0 || i >= S.n || S.lit[i] || i === lastW()) i = nextFree();
+  if (i === -1) return;
+  S.lit[i] = {name: clean(name, 60) || 'Guest'};
+  S.call = null; host.x = host.y = null; bcast();
+}
+function endAll() { S.all = null; S.cdEnd = 0; S.hostHeld = false; for (const g of guests.values()) g.held = false; clearTimeout(cdTimer); }
+
+function act(b, isHost) {
+  const t = b.t, g = typeof b.g === 'string' && /^[a-z0-9]{6,24}$/.test(b.g) ? b.g : null;
+  const me = g && guests.get(g);
+  // guest actions
+  if (t === 'name' && me) { me.name = clean(b.name, 60); bcast(); return {ok: true}; }
+  if (t === 'pos' && me) {
+    const x = num(b.x, 0, 600), y = num(b.y, 0, 660);
+    if (x != null && y != null && !me.held && ((S.call && S.call.gid === g) || S.all)) { me.x = x; me.y = y; posDirty = true; }
+    return {ok: true};
+  }
+  if (t === 'light' && me) {
+    if (!S.call || S.call.gid !== g) return {ok: false, error: 'not your turn'};
+    lightWick(num(b.wick, 0, 8), S.call.name); return {ok: true};
+  }
+  if (t === 'hold' && me) {
+    if (!S.all || S.cdEnd) return {ok: false, error: 'not open'};
+    me.held = true; bcast(); return {ok: true};
+  }
+  if (t === 'cheer' && (me || isHost)) {
+    const now = Date.now(), who = me || host;
+    if (now - (who.cheer || 0) < 1200 || now - lastCheer < 60) return {ok: false, error: 'slow down'};
+    who.cheer = lastCheer = now;
+    const d = {name: isHost ? 'Host' : (me.name || 'Guest')};
+    for (const c of clients) send(c, 'cheer', d);
+    return {ok: true};
+  }
+  if (!isHost) return {ok: false, error: 'host only'};
+  // host actions
+  switch (t) {
+    case 'cfg': {
+      if (b.title != null) S.title = clean(b.title, 80);
+      if (b.sub != null) S.sub = clean(b.sub, 100);
+      if (b.n != null) { S.n = num(Math.round(b.n), 1, 9) || 5; S.lit = S.lit.slice(0, S.n); if (S.call && S.call.wick >= S.n) S.call = null; }
+      if (b.together != null) { S.together = !!b.together; endAll(); }
+      if (S.all && S.all.wick !== lastW()) endAll();
+      break;
+    }
+    case 'call': {
+      const w = nextFree(); if (w === -1 || S.all) break;
+      const tgt = b.gid === 'host' ? {name: b.name} : guests.get(b.gid);
+      if (!tgt) break;
+      S.call = {id: rid(), gid: b.gid === 'host' ? 'host' : b.gid, name: clean(b.gid === 'host' ? b.name : tgt.name, 60) || 'Guest', wick: w};
+      break;
+    }
+    case 'cancel': S.call = null; break;
+    case 'hostpos': {
+      const x = num(b.x, 0, 600), y = num(b.y, 0, 660);
+      if (x != null && y != null) { host.x = x; host.y = y; posDirty = true; }
+      return {ok: true};
+    }
+    case 'hostlight': {
+      if (S.all) break;
+      if (S.call && S.call.gid !== 'host') break;
+      lightWick(num(b.wick, 0, 8), S.call ? S.call.name : (clean(b.name, 60) || 'Host'));
+      return {ok: true};
+    }
+    case 'openall': if (lastW() !== -1 && !S.lit[lastW()]) { S.call = null; endAll(); S.all = {id: rid(), wick: lastW()}; } break;
+    case 'hosthold': if (S.all && !S.cdEnd) S.hostHeld = true; break;
+    case 'cancelall': endAll(); break;
+    case 'go': {
+      if (!S.all || S.cdEnd) break;
+      S.cdEnd = Date.now() + 3500;
+      cdTimer = setTimeout(() => {
+        if (!S.all) return;
+        const n = holders(), w = S.all.wick; endAll();
+        S.lit[w] = {name: `Everyone · ${Math.max(1, n)}`}; bcast();
+      }, 3500);
+      break;
+    }
+    case 'reset': endAll(); S.lit = []; S.call = null; break;
+    default: return {ok: false, error: 'unknown'};
+  }
+  bcast(); return {ok: true};
+}
+
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/host')) {
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}); return res.end(PAGE);
+  }
+  if (req.method === 'GET' && u.pathname === '/events') {
+    const isHost = u.searchParams.get('key') === KEY;
+    let g = u.searchParams.get('g');
+    if (!g || !/^[a-z0-9]{6,24}$/.test(g)) g = null;
+    if (g && !isHost) {
+      if (!guests.has(g)) { if (guests.size >= MAX_GUESTS) { res.writeHead(503); return res.end('full'); } guests.set(g, {name: '', x: null, y: null, held: false, conns: 0, seen: Date.now()}); }
+      const gg = guests.get(g); gg.conns++; gg.seen = Date.now();
+    }
+    res.writeHead(200, {'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive', 'X-Accel-Buffering': 'no'});
+    const c = {res, host: isHost, g: isHost ? null : g};
+    clients.add(c);
+    send(c, 'hello', {host: isHost});
+    send(c, 'state', pub()); if (isHost) send(c, 'roster', roster());
+    send(c, 'pos', positions());
+    if (c.g) bcast();
+    req.on('close', () => { clients.delete(c); const gg = c.g && guests.get(c.g); if (gg) { gg.conns--; gg.seen = Date.now(); if (gg.conns <= 0) { gg.x = gg.y = null; } bcast(); } });
+    return;
+  }
+  if (req.method === 'POST' && u.pathname === '/act') {
+    let body = '';
+    req.on('data', d => { body += d; if (body.length > 4096) req.destroy(); });
+    req.on('end', () => {
+      let b; try { b = JSON.parse(body); } catch (e) { res.writeHead(400); return res.end('{}'); }
+      const out = act(b || {}, b && b.key === KEY);
+      res.writeHead(out.ok ? 200 : 403, {'Content-Type': 'application/json'}); res.end(JSON.stringify(out));
+    });
+    return;
+  }
+  res.writeHead(404); res.end('Not found');
+});
+server.listen(PORT, () => {
+  console.log(`Lamp lighting running on port ${PORT}`);
+  console.log(`Guests open:  /`);
+  console.log(`Host opens:   /host?key=${KEY}`);
+});

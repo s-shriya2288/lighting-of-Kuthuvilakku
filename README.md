@@ -1,1 +1,44 @@
-# lighting-of-Kuthuvilakku
+# Virtual lamp lighting (live)
+
+The host shares their screen in Zoom or Meet. Guests open a link on their own phone or laptop, with no sign-in.
+
+- **VIP wicks:** the host calls a VIP. Their phone shows a genie lamp. They rub it (or keep tapping it) until it lights, then flick it upward. A spark flies across the shared screen and lights their wick.
+- **Last wick, everyone together:** the host opens it to all guests. Each guest lights and flicks their own lamp, and their spark joins the ones circling the last wick. The host presses **Light together · 3-2-1**, all the sparks rush in, and the finale plays: the rangoli blooms, petals fall and lanterns rise.
+- Any guest can tap **Release a lantern** to send a glowing lantern with their name across the screen.
+
+## Run it on your computer
+
+Needs Node.js 18 or newer. There is nothing to install.
+
+```bash
+HOST_KEY=choose-a-secret node server.js
+```
+
+- Host: http://localhost:3000/host?key=choose-a-secret
+- Guests: http://localhost:3000/
+
+Phones can't reach "localhost", so for a real meeting, put it online (below).
+
+## Put it online for free (Render)
+
+1. Put these files (`server.js`, `index.html`, `package.json`) in a GitHub repository.
+2. On render.com: **New → Web Service**, then pick the repository.
+   - Build command: *(leave empty)*
+   - Start command: `node server.js`
+   - Instance type: Free
+   - Environment variable: `HOST_KEY` = a secret only you know
+3. Render gives you an address like `https://lamp-xyz.onrender.com`.
+   - You open: `https://lamp-xyz.onrender.com/host?key=YOUR_SECRET`
+   - Guests open: `https://lamp-xyz.onrender.com/` (your panel shows this link and a QR code)
+
+Free Render services go to sleep when unused. Open the host link about 5 minutes before the event to wake it up. Don't restart the service during the event: the ceremony's progress is kept in memory.
+
+Railway or Fly.io work the same way: any host that runs `node server.js` and sets `PORT` will do.
+
+## On the day
+
+1. Open the host link and set the title, number of wicks, and "Last wick lit by everyone together".
+2. Share your screen in the meeting and click **Show join code**: everyone scans the QR code or types the link. Paste the link in the meeting chat too.
+3. Guests type their name and appear in your panel. **Hide panel** before you start, so the screen share is clean. Show it again whenever you need to call someone.
+4. Call each VIP in turn. For a VIP who isn't on their phone, add their name under "Not on their phone?" and rub and flick the lamp on your own screen for them.
+5. Click **Open last wick to everyone**. Watch the count, then press **Light together · 3-2-1**.
