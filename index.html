@@ -420,7 +420,6 @@ function drawOrbits() {
     el.setAttribute('class', 'orb'); el.style.transformOrigin = `${p.x}px ${p.y - 20}px`; el.style.animationDuration = (5 + (k % 4)) + 's'; el.style.animationDelay = (-k * 0.77) + 's';
     el.innerHTML = `<circle cx="${(p.x + r).toFixed(1)}" cy="${(p.y - 20).toFixed(1)}" r="${(5 + (k % 3)).toFixed(0)}" fill="url(#sp)"/>`;
     g.appendChild(el);
-    if (!first) comet({x: p.x + r, y: p.y - 20}, {x: 60 + Math.random() * 480, y: 680}, 900, () => {});
   }
   while (g.childElementCount > want) g.lastChild.remove();
 }
@@ -439,12 +438,32 @@ function render() {
   fresh.forEach(i => {
     shown.add(i); const p = wickPos(i, S.n), final = allLit() && i === S.n - 1;
     const g = wickEls[i]; if (g) g.dataset.wait = '1'; busy++;
-    whoosh();
-    const go = () => { if (g) delete g.dataset.wait; busy = Math.max(0, busy - 1); litAt[i] = Date.now(); setTimeout(paint, 5200); bell(final); paint(); if (allLit()) finale(); setTimeout(() => { spin(); }, 900); };
-    if (i === lastW() && $('orbits').childElementCount) { converge(p, go); } else comet({x: p.x, y: p.y - 8}, {x: 300, y: 690}, 1100, go);
+    const go = () => { if (g) delete g.dataset.wait; busy = Math.max(0, busy - 1); bell(final); paint(); if (allLit()) finale(); setTimeout(() => { spin(); }, 900); };
+    if (i === lastW() && $('orbits').childElementCount) fadeOrbits();
+    ignite(p, go);
   });
   spin(); first = false;
   paint(); drawOrbits(); renderCarry(); renderMsg(); if (host) renderPanel();
+}
+function ignite(p, done) {
+  if (reduce) { done(); return; }
+  const fx = $('fx'), NS = 'http://www.w3.org/2000/svg', parts = [], t0 = performance.now();
+  for (let k = 0; k < 12; k++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '3'); c.setAttribute('fill', 'url(#sp)'); fx.appendChild(c); parts.push({c, a: Math.PI * 2 * k / 12 + Math.random() * .4, v: 14 + Math.random() * 16}); }
+  const flash = document.createElementNS(NS, 'circle'); flash.setAttribute('cx', p.x.toFixed(1)); flash.setAttribute('cy', (p.y - 14).toFixed(1)); flash.setAttribute('fill', 'url(#glow)'); fx.appendChild(flash);
+  let called = false;
+  const step = now => {
+    const t = Math.min(1, (now - t0) / 700);
+    flash.setAttribute('r', (10 + 50 * t).toFixed(1)); flash.setAttribute('opacity', (1 - t).toFixed(2));
+    parts.forEach(q => { q.c.setAttribute('cx', (p.x + Math.cos(q.a) * q.v * t).toFixed(1)); q.c.setAttribute('cy', (p.y - 14 + Math.sin(q.a) * q.v * t - 10 * t).toFixed(1)); q.c.setAttribute('opacity', (1 - t).toFixed(2)); });
+    if (t > .25 && !called) { called = true; done(); }
+    if (t < 1) requestAnimationFrame(step); else { parts.forEach(q => q.c.remove()); flash.remove(); }
+  };
+  requestAnimationFrame(step);
+}
+function fadeOrbits() {
+  converging = true; const g = $('orbits'); g.classList.add('conv');
+  if (!reduce) { g.style.transition = 'opacity .8s'; g.style.opacity = '0'; }
+  setTimeout(() => { converging = false; g.innerHTML = ''; g.classList.remove('conv'); g.style.opacity = ''; g.style.transition = ''; }, reduce ? 0 : 900);
 }
 let converging = false;
 function converge(p, done) {
@@ -460,8 +479,7 @@ function paint() {
     const i = +w.dataset.i, L = S.lit[i], on = !!L && shown.has(i) && !w.dataset.wait;
     w.classList.toggle('lit', on);
     w.classList.toggle('target', !L && i === tgt);
-    const recent = L && on && Date.now() - (litAt[i] || 0) < 5000;
-    w.querySelector('.wname').textContent = recent ? L.name : (!L && i === tgt ? (S.call ? S.call.name : 'Everyone') : '');
+    w.querySelector('.wname').textContent = !L && i === tgt ? (S.call ? S.call.name : 'Everyone') : '';
   });
   const k = wickEls.filter(w => w.classList.contains('lit')).length;
   $('aura').setAttribute('opacity', (k / Math.max(1, S.n) * .9).toFixed(2));
@@ -632,7 +650,7 @@ function connect() {
       $('panel').hidden = false; $('tp').hidden = false; $('showjoin').hidden = false; $('app').classList.remove('nopanel');
       $('joinurl').textContent = joinUrl; $('bigurl').textContent = joinUrl.replace(/^https?:\/\//, '');
       qr($('qr'), 150); qr($('bigqr'), 300);
-      for (const id of ['title', 'sub']) { const el = $(id); el.contentEditable = 'true'; el.spellcheck = false; el.title = 'Click to edit'; }
+      for (const id of ['title', 'sub']) { const el = $(id); el.contentEditable = 'true'; el.spellcheck = false; }
     }
     $('hostbtn').hidden = host;
     if (host) { $('gate').classList.remove('show'); $('pin').classList.remove('show'); }

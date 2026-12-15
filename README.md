@@ -4,7 +4,7 @@ The host shares their screen in Zoom or Meet. Guests open a link on their own ph
 
 - **VIP wicks:** the host calls a VIP. A lit genie lamp appears on their phone. They drag it up to the glowing wick, and it catches fire when the lamp's spout touches it. Everyone watching the shared screen sees the lamp move live. **Light it for me** carries the lamp automatically for anyone who finds dragging hard.
 - **Last wick, everyone together:** the host opens it to all guests. Every guest drags their own lamp to the last wick, and their flame joins the sparks circling it. The host presses **Light together · 3-2-1**, all the sparks rush in, and the finale plays: petals fall and the title is revealed.
-- **The lamp** is a brass kuthuvilakku with a peacock on top, decorated with jasmine and roses. After each turn it rotates so the next wick faces the front. Names show under a wick for a few seconds after it lights. Click the title on the stage to edit it.
+- **The lamp** is a brass kuthuvilakku with a peacock on top, decorated with jasmine and roses. After each turn it rotates so the next wick faces the front. Each flame catches right on its wick; names are not shown once lit. Click the title on the stage to edit it.
 - **Music:** in the host panel, choose your own song file to play from the host's laptop, or use the built-in tanpura drone with temple bells. "Softer while I talk" lowers it by hand; "Auto-lower when I speak" uses the laptop microphone to lower it whenever you talk (use headphones). In Zoom, tick "Share sound" when sharing your screen.
 
 ## Run it on your computer
