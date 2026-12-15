@@ -509,7 +509,7 @@ function wantCarry() {
 function renderCarry() {
   const w = wantCarry();
   if (!w) { mode = null; me = null; drag = null; cancelAuto(); }
-  else if (!mode || mode.id !== w.id) { mode = w; me = {x: w.k === 'all' ? 140 + Math.random() * 320 : 300, y: 600}; sendPos(true); }
+  else if (!mode || mode.id !== w.id) { mode = w; me = {x: 165, y: w.k === 'all' ? 330 + Math.random() * 220 : 420}; sendPos(true); }
   $('stage').classList.toggle('carry', !!mode);
   $('help').classList.toggle('show', !!mode);
   drawHands();
