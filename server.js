@@ -9,11 +9,13 @@ const MAX_GUESTS = 2000;
 let S = fresh();
 function fresh() {
   return {v: Date.now(), title: 'Annual Conference 2026', sub: 'Inauguration · Lighting of the lamp', n: 5, together: true,
-    lit: [], call: null, all: null, cdEnd: 0, hostHeld: false};
+    lit: [], call: null, all: null, cdEnd: 0, hostHeld: false,
+    music: {kind: null, on: false, at: 0, duck: false, songId: null}};
 }
 const guests = new Map();   // id -> {name, x, y, held, conns, seen}
 const clients = new Set();  // {res, host, g}
 let host = {x: null, y: null};
+let song = null; // {id, type, buf}
 let posDirty = false, cdTimer = null, lastCheer = 0;
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
@@ -42,7 +44,7 @@ setInterval(() => { const now = Date.now(); for (const [ip, f] of fails) if (f.u
 function pub() {
   return {v: S.v, title: S.title, sub: S.sub, n: S.n, together: S.together, lit: S.lit, call: S.call, all: S.all,
     cdLeft: S.cdEnd ? Math.max(0, S.cdEnd - Date.now()) : 0, hostHeld: S.hostHeld, holders: holders(),
-    online: [...guests.values()].filter(g => g.conns > 0).length};
+    online: [...guests.values()].filter(g => g.conns > 0).length, music: S.music, now: Date.now()};
 }
 const roster = () => [...guests].map(([id, g]) => ({id, name: g.name, on: g.conns > 0}));
 function send(c, ev, d) { try { c.res.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`); } catch (e) {} }
@@ -149,6 +151,17 @@ function act(b, isHost) {
       break;
     }
     case 'reset': endAll(); S.lit = []; S.call = null; break;
+    case 'music': {
+      const m = S.music;
+      if (b.kind === 'song' || b.kind === 'drone') {
+        if (b.kind === 'song' && !song) break;
+        const turnOn = !!b.on;
+        if (turnOn && (!m.on || m.kind !== b.kind)) m.at = Date.now();
+        m.kind = b.kind; m.on = turnOn;
+      }
+      if (b.duck != null) m.duck = !!b.duck;
+      break;
+    }
     default: return {ok: false, error: 'unknown'};
   }
   bcast(); return {ok: true};
@@ -196,6 +209,36 @@ const server = http.createServer((req, res) => {
       res.writeHead(out.ok ? 200 : 403, {'Content-Type': 'application/json'}); res.end(JSON.stringify(out));
     });
     return;
+  }
+  if (req.method === 'POST' && u.pathname === '/song') {
+    if (checkKey(req, req.headers['x-key']) !== true) { res.writeHead(403); return res.end('{}'); }
+    const chunks = []; let size = 0, tooBig = false;
+    req.on('data', d => { size += d.length; if (size > 25 * 1024 * 1024) { tooBig = true; req.destroy(); } else chunks.push(d); });
+    req.on('end', () => {
+      if (tooBig) return;
+      const type = String(req.headers['content-type'] || 'audio/mpeg');
+      if (!/^audio\//.test(type)) { res.writeHead(400); return res.end('{"ok":false}'); }
+      song = {id: rid(), type, buf: Buffer.concat(chunks)};
+      S.music.songId = song.id; if (S.music.kind === 'song') S.music.on = false;
+      bcast();
+      res.writeHead(200, {'Content-Type': 'application/json'}); res.end(JSON.stringify({ok: true, id: song.id}));
+    });
+    req.on('close', () => { if (tooBig) { try { res.writeHead(413); res.end('{"ok":false,"error":"too big"}'); } catch (e) {} } });
+    return;
+  }
+  if (req.method === 'GET' && u.pathname === '/song') {
+    if (!song) { res.writeHead(404); return res.end(); }
+    const total = song.buf.length, m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+    const head = {'Content-Type': song.type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400'};
+    if (m) {
+      let a = m[1] ? +m[1] : 0, b = m[2] ? +m[2] : total - 1;
+      if (!m[1] && m[2]) { a = Math.max(0, total - +m[2]); b = total - 1; }
+      if (a >= total || a > b) { res.writeHead(416, {'Content-Range': `bytes */${total}`}); return res.end(); }
+      b = Math.min(b, total - 1);
+      res.writeHead(206, Object.assign(head, {'Content-Range': `bytes ${a}-${b}/${total}`, 'Content-Length': b - a + 1}));
+      return res.end(song.buf.subarray(a, b + 1));
+    }
+    res.writeHead(200, Object.assign(head, {'Content-Length': total})); return res.end(song.buf);
   }
   res.writeHead(404); res.end('Not found');
 });

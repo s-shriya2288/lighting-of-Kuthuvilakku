@@ -190,7 +190,7 @@ h1[contenteditable=true]:hover,#sub[contenteditable=true]:hover,h1[contenteditab
       <g id="hands" pointer-events="none"></g>
       <g id="fx" pointer-events="none"></g>
     </svg>
-    <div id="bar"><div id="msg">Connecting…</div><button id="help" type="button" class="pri">Light it for me</button></div>
+    <div id="bar"><div id="msg">Connecting…</div><button id="unmute" type="button" class="pri" hidden>Tap to hear the music</button><button id="help" type="button" class="pri">Light it for me</button></div>
     <div id="tools">
       <span id="live"><i></i><span id="livetx">Connecting…</span></span>
       <button id="showjoin" type="button" hidden>Show join code</button>
@@ -230,13 +230,13 @@ h1[contenteditable=true]:hover,#sub[contenteditable=true]:hover,h1[contenteditab
 
     <h2>Music</h2>
     <div class="music">
-      <label for="song" style="margin:0">Your song file (mp3, plays from this laptop)</label>
+      <label for="song" style="margin:0">Your song file (mp3). It plays on every guest's device.</label>
       <input type="file" id="song" accept="audio/*">
       <div class="row"><button id="mplay" type="button" class="pri" disabled>Play song</button><button id="drone" type="button">Play tanpura &amp; bells</button></div>
       <div class="row"><button id="softer" type="button">Softer while I talk</button><button id="autoduck" type="button">Auto-lower when I speak</button></div>
       <p class="note" id="duckst">Auto-lower listens to this laptop's microphone and turns the music down while you speak. Use headphones so it doesn't hear the music itself.</p>
       <label for="vol" style="margin:4px 0 0">Volume</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.9">
-      <p class="note">In Zoom, tick "Share sound" when you share your screen. In Meet, share a tab and tick "Also share tab audio".</p>
+      <p class="note" id="songst">Music plays on everyone's phone and laptop, so you don't need Zoom's "Share sound". The volume slider only changes this laptop.</p>
     </div>
 
     <h2>Lit so far</h2>
@@ -632,7 +632,7 @@ $('tog').addEventListener('change', () => post('cfg', {together: $('tog').checke
 $('rs').addEventListener('click', () => { const b = $('rs'); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Reset ceremony'; sent = null; dismissed = null; post('reset'); } else { b.dataset.sure = '1'; b.textContent = 'Tap again to put out every wick'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset ceremony'; }, 4000); } });
 $('tp').addEventListener('click', () => { const off = $('app').classList.toggle('nopanel'); $('tp').textContent = off ? 'Show panel' : 'Hide panel'; });
 $('fs').addEventListener('click', () => { const d = document; try { (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}); } catch (e) {} });
-$('snd').addEventListener('click', () => { sound = !sound; $('snd').textContent = sound ? 'Sound on' : 'Sound off'; });
+$('snd').addEventListener('click', () => { sound = !sound; $('snd').textContent = sound ? 'Sound on' : 'Sound off'; applyVol(true); });
 $('showjoin').addEventListener('click', () => $('join').classList.add('show'));
 $('join').addEventListener('click', () => $('join').classList.remove('show'));
 
@@ -663,7 +663,8 @@ function connect() {
     S = d; S.hostWants = hw;
     if (!S.all) { sent = sent && S.call && S.call.id === sent ? sent : (S.call ? sent : null); }
     if (S.cdLeft && !prevCd) runCd(S.cdLeft);
-    render();
+    if (typeof S.now === 'number') clockOff = S.now - Date.now();
+    render(); applyMusic();
   });
   es.addEventListener('roster', e => { roster = JSON.parse(e.data); if (host) renderPanel(); });
   es.addEventListener('pos', e => { try { const d = JSON.parse(e.data); others = {c: Array.isArray(d.c) ? d.c.slice(0, 150) : [], h: Array.isArray(d.h) ? d.h : []}; drawHands(); } catch (x) {} });
@@ -673,27 +674,20 @@ function connect() {
 $('gf').addEventListener('submit', e => { e.preventDefault(); const v = $('gname').value.trim().slice(0, 60); if (!v) return; myName = v; store.set('lamp-name', v); post('name', {name: v}); $('gate').classList.remove('show'); bell(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('join').classList.remove('show'); });
 
-/* music: host's own song file, or a generated tanpura drone with bells */
-const song = new Audio(); song.loop = true; let songUrl = null, droneNodes = null;
-$('song').addEventListener('change', () => {
-  const f = $('song').files[0]; if (!f) return;
-  if (songUrl) URL.revokeObjectURL(songUrl); songUrl = URL.createObjectURL(f); song.src = songUrl;
-  $('mplay').disabled = false; $('mplay').textContent = 'Play song';
-});
-song.addEventListener('play', () => $('mplay').textContent = 'Pause song');
-song.addEventListener('pause', () => $('mplay').textContent = 'Play song');
-let duck = 1, duckManual = false, duckAuto = false;
+/* music: chosen by the host, played on every device in sync */
+const song = new Audio(); song.loop = true; song.preload = 'auto';
+let droneNodes = null, duck = 1, duckManual = false, duckAuto = false, clockOff = 0, musicKey = '', blocked = false;
+const M = () => (S.music || {});
+function localVol() { return (host ? +$('vol').value : 1) * duck * (sound ? 1 : 0); }
 function applyVol(fast) {
-  const v = +$('vol').value * duck;
-  song.volume = Math.min(1, v);
-  if (droneNodes) droneNodes.g.gain.setTargetAtTime(v * .9, ac.currentTime, fast ? .08 : .4);
+  song.volume = Math.max(0, Math.min(1, localVol()));
+  if (droneNodes) droneNodes.g.gain.setTargetAtTime(localVol() * .9, ac.currentTime, fast ? .08 : .4);
 }
-function setDuck(on) { const d = on ? .2 : 1; if (d !== duck) { duck = d; applyVol(on); } }
-function toggleSong() { if (!song.src) return; if (song.paused) { applyVol(true); song.play().catch(() => {}); } else song.pause(); }
-function toggleDrone() {
-  if (droneNodes) { const {g, timer} = droneNodes; clearInterval(timer); g.gain.setTargetAtTime(0, ac.currentTime, .6); setTimeout(() => droneNodes && droneNodes.stop(), 2500); droneNodes = null; $('drone').textContent = 'Play tanpura & bells'; return; }
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination); g.gain.setTargetAtTime(+$('vol').value * duck * .9, ac.currentTime, 1.2);
+function setDuck(d01) { const d = d01 ? .2 : 1; if (d !== duck) { duck = d; applyVol(!!d01); } }
+function startDrone() {
+  if (droneNodes) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().catch(() => {}); } catch (e) { return; }
+  const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination); g.gain.setTargetAtTime(localVol() * .9, ac.currentTime, 1.2);
   const oscs = [];
   // Sa (C3), Pa, upper Sa: a simple tanpura-like drone with slow shimmer
   [[130.81, .5], [196, .32], [261.63, .28], [130.81 * 2.002, .12], [65.41, .3]].forEach(([f, a]) => {
@@ -703,16 +697,62 @@ function toggleDrone() {
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
     o.connect(og).connect(lp).connect(g); o.start(); lfo.start(); oscs.push(o, lfo);
   });
-  const timer = setInterval(() => { if (sound) bell(Math.random() < .3); }, 5200);
+  const timer = setInterval(() => { if (sound && duck === 1) bell(Math.random() < .3); }, 5200);
   droneNodes = {g, timer, stop: () => { oscs.forEach(o => { try { o.stop(); } catch (e) {} }); g.disconnect(); }};
-  $('drone').textContent = 'Stop tanpura & bells';
+  if (ac.state === 'suspended') setBlocked(true);
 }
+function stopDrone() {
+  if (!droneNodes) return; const d = droneNodes; droneNodes = null; clearInterval(d.timer);
+  d.g.gain.setTargetAtTime(0, ac.currentTime, .5); setTimeout(() => d.stop(), 2500);
+}
+function songPos() { const d = song.duration; if (!d || !isFinite(d)) return 0; return (((Date.now() + clockOff - M().at) / 1000) % d + d) % d; }
+function syncSong() { if (song.paused || !song.duration) return; const want = songPos(); if (Math.abs(song.currentTime - want) > 1.5) song.currentTime = want; }
+function setBlocked(b) { blocked = b; $('unmute').hidden = !b; }
+function playSong() {
+  const src = '/song?id=' + encodeURIComponent(M().songId);
+  if (!song.src.endsWith(src)) { song.src = src; song.addEventListener('loadedmetadata', () => { song.currentTime = songPos(); }, {once: true}); }
+  else if (song.duration) song.currentTime = songPos();
+  applyVol(true);
+  song.play().then(() => setBlocked(false)).catch(() => setBlocked(true));
+}
+function applyMusic() {
+  const m = M();
+  setDuck((m.duck || duckManual || duckAuto) ? 1 : 0);
+  musicButtons();
+  const key = [m.kind, m.on, m.at, m.songId].join('|'); if (key === musicKey) { syncSong(); return; }
+  musicKey = key;
+  if (m.on && m.kind === 'song' && m.songId) playSong(); else { song.pause(); }
+  if (m.on && m.kind === 'drone') startDrone(); else stopDrone();
+  if (!m.on) setBlocked(false);
+}
+function musicButtons() {
+  const m = M(); if (!host) return;
+  $('mplay').disabled = !m.songId; $('mplay').textContent = m.on && m.kind === 'song' ? 'Stop song' : 'Play song';
+  $('drone').textContent = m.on && m.kind === 'drone' ? 'Stop tanpura & bells' : 'Play tanpura & bells';
+}
+setInterval(syncSong, 5000);
+$('unmute').addEventListener('click', () => {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume().catch(() => {}); } catch (e) {}
+  musicKey = ''; applyMusic(); if (!(M().on && M().kind === 'song')) setBlocked(false);
+});
+document.addEventListener('pointerdown', () => { if (blocked) $('unmute').click(); }, true);
+$('song').addEventListener('change', () => {
+  const f = $('song').files[0]; if (!f) return;
+  if (f.size > 25 * 1024 * 1024) { $('songst').textContent = 'That file is over 25 MB. Pick a smaller mp3.'; return; }
+  $('songst').textContent = 'Uploading the song…'; $('mplay').disabled = true;
+  fetch('/song', {method: 'POST', headers: {'Content-Type': f.type || 'audio/mpeg', 'x-key': KEY}, body: f})
+    .then(r => r.json()).then(d => { $('songst').textContent = d.ok ? 'Song ready. Press Play song: it plays on everyone’s device.' : 'Upload failed. Try again.'; })
+    .catch(() => { $('songst').textContent = 'Upload failed. Check the connection and try again.'; });
+});
+function toggleSong() { const m = M(); post('music', {kind: 'song', on: !(m.on && m.kind === 'song')}); }
+function toggleDrone() { const m = M(); post('music', {kind: 'drone', on: !(m.on && m.kind === 'drone')}); }
+const pushDuck = () => post('music', {duck: duckManual || duckAuto});
 $('vol').addEventListener('input', () => applyVol(true));
-$('softer').addEventListener('click', () => { duckManual = !duckManual; $('softer').textContent = duckManual ? 'Music back up' : 'Softer while I talk'; $('softer').classList.toggle('pri', duckManual); setDuck(duckManual || duckAuto); });
+$('softer').addEventListener('click', () => { duckManual = !duckManual; $('softer').textContent = duckManual ? 'Music back up' : 'Softer while I talk'; $('softer').classList.toggle('pri', duckManual); pushDuck(); applyMusic(); });
 let mic = null;
 $('autoduck').addEventListener('click', async () => {
   const b = $('autoduck');
-  if (mic) { clearInterval(mic.timer); mic.stream.getTracks().forEach(t => t.stop()); mic = null; duckAuto = false; setDuck(duckManual); b.textContent = 'Auto-lower when I speak'; b.classList.remove('pri'); return; }
+  if (mic) { clearInterval(mic.timer); mic.stream.getTracks().forEach(t => t.stop()); mic = null; if (duckAuto) { duckAuto = false; pushDuck(); } applyMusic(); b.textContent = 'Auto-lower when I speak'; b.classList.remove('pri'); return; }
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}});
@@ -722,11 +762,12 @@ $('autoduck').addEventListener('click', async () => {
       an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v;
       const rms = Math.sqrt(sum / buf.length), now = Date.now();
       if (rms > 0.035) last = now;
-      duckAuto = now - last < 1500; setDuck(duckManual || duckAuto);
-      $('duckst').textContent = duckAuto ? 'Voice heard: music lowered.' : 'Listening: music lowers while you speak.';
+      const d = now - last < 1500;
+      if (d !== duckAuto) { duckAuto = d; pushDuck(); applyMusic(); }
+      $('duckst').textContent = duckAuto ? 'Voice heard: music lowered for everyone.' : 'Listening: music lowers for everyone while you speak.';
     }, 60);
     mic = {stream, timer}; b.textContent = 'Stop auto-lower'; b.classList.add('pri');
-  } catch (e) { $('duckst').textContent = 'Microphone not allowed. Allow it in the browser\u2019s address bar, or use "Softer while I talk".'; }
+  } catch (e) { $('duckst').textContent = 'Microphone not allowed. Allow it in the browser’s address bar, or use "Softer while I talk".'; }
 });
 
 function openPin(err) { $('perr').textContent = err || ''; $('pinin').value = ''; $('pin').classList.add('show'); setTimeout(() => $('pinin').focus(), 50); }
