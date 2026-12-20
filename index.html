@@ -408,18 +408,19 @@ const STY = [
 function personSVG(st, skin) {
   const woman = st.k === 'saree';
   const legs = woman
-    ? `<g class="legs"><ellipse cx="-16" cy="-6" rx="16" ry="8" fill="#3a2418"/><ellipse cx="16" cy="-6" rx="16" ry="8" fill="#3a2418"/><g class="skirt"><path d="M-46,-300 C-52,-200 -62,-80 -66,-12 L66,-12 C62,-80 52,-200 46,-300Z" fill="${st.c}"/><path d="M-66,-12 L66,-12 L63,-46 L-63,-46Z" fill="${st.b}"/><path d="M-18,-290 L-28,-48 M2,-292 L2,-48 M22,-290 L30,-48" stroke="#000" stroke-opacity=".16" stroke-width="4" fill="none"/></g></g>`
-    : (() => { const tr = st.k === 'suit' ? '#171c28' : '#f4f1ea'; return `<g class="legs"><g class="lL"><rect x="-38" y="-294" width="34" height="284" rx="14" fill="${tr}"/><ellipse cx="-24" cy="-8" rx="25" ry="10" fill="#1a120c"/></g><g class="lR"><rect x="4" y="-294" width="34" height="284" rx="14" fill="${tr}"/><ellipse cx="24" cy="-8" rx="25" ry="10" fill="#1a120c"/></g></g>`; })();
-  const sleeve = woman ? st.bl : st.c, sl = woman ? 70 : 205;
-  const arm = side => `<g class="a${side}"><rect x="-13" y="-8" width="26" height="238" rx="13" fill="${skin}"/><rect x="-15" y="-12" width="30" height="${sl}" rx="14" fill="${sleeve}"/><circle cy="236" r="15" fill="${skin}"/>${side === 'R' ? `<g class="taper" opacity="0"><rect x="2" y="231" width="90" height="7" rx="3" fill="url(#br)"/><g class="tfl" transform="translate(92,234)"><circle cy="-10" r="26" fill="url(#glow)"/><g transform="scale(.5)"><g class="fk"><use href="#flame" class="fo"/><use href="#core" class="fi"/></g></g></g></g>` : ''}</g>`;
+    ? `<g class="legs"><ellipse class="ftL" cx="-16" cy="-6" rx="16" ry="8" fill="#3a2418"/><ellipse class="ftR" cx="16" cy="-6" rx="16" ry="8" fill="#3a2418"/><g class="skirt"><path d="M-46,-300 C-52,-200 -62,-80 -66,-12 L66,-12 C62,-80 52,-200 46,-300Z" fill="${st.c}"/><path d="M-66,-12 L66,-12 L63,-46 L-63,-46Z" fill="${st.b}"/><path d="M-18,-290 L-28,-48 M2,-292 L2,-48 M22,-290 L30,-48" stroke="#000" stroke-opacity=".16" stroke-width="4" fill="none"/></g><g class="lap" opacity="0"><ellipse cx="0" cy="-286" rx="70" ry="44" fill="${st.c}"/><path d="M-66,-300 C-30,-262 30,-262 66,-300" stroke="${st.b}" stroke-width="10" fill="none"/></g></g>`
+    : (() => { const tr = st.k === 'suit' ? '#171c28' : '#f4f1ea'; const leg = (sd, x0, fx) => `<g class="l${sd}"><g class="th"><rect x="${x0}" y="-298" width="34" height="160" rx="14" fill="${tr}"/></g><rect x="${x0}" y="-162" width="34" height="152" rx="14" fill="${tr}"/><ellipse cx="${fx}" cy="-8" rx="25" ry="10" fill="#1a120c"/></g>`;
+      return `<g class="legs">${leg('L', -38, -26)}${leg('R', 4, 26)}<g class="lap" opacity="0"><rect x="-54" y="-182" width="108" height="46" rx="20" fill="${tr}"/><ellipse cx="-23" cy="-152" rx="25" ry="20" fill="${tr}" stroke="#000" stroke-opacity=".18" stroke-width="3"/><ellipse cx="23" cy="-152" rx="25" ry="20" fill="${tr}" stroke="#000" stroke-opacity=".18" stroke-width="3"/></g></g>`; })();
+  const sleeve = woman ? st.bl : st.c;
+  const arm = side => `<g class="a${side}"><rect x="-13" y="-8" width="26" height="134" rx="13" fill="${skin}"/><rect x="-15" y="-12" width="30" height="${woman ? 72 : 138}" rx="14" fill="${sleeve}"/><g class="f${side}" transform="translate(0,118)"><rect x="-12" y="-12" width="24" height="128" rx="12" fill="${skin}"/>${woman ? '' : `<rect x="-14" y="-14" width="28" height="106" rx="13" fill="${sleeve}"/>`}<circle cy="118" r="15" fill="${skin}"/>${side === 'R' ? `<g class="taper" opacity="0"><rect x="2" y="113" width="90" height="7" rx="3" fill="url(#br)"/><g class="tfl" transform="translate(92,116)"><circle cy="-10" r="26" fill="url(#glow)"/><g transform="scale(.5)"><g class="fk"><use href="#flame" class="fo"/><use href="#core" class="fi"/></g></g></g></g>` : ''}</g></g>`;
   let torso;
   if (st.k === 'suit') torso = `<path d="M-58,-478 C-62,-420 -56,-330 -52,-262 L52,-262 C56,-330 62,-420 58,-478 C30,-492 -30,-492 -58,-478Z" fill="${st.c}"/><path d="M-18,-486 L18,-486 L0,-392Z" fill="#f4f4f0"/><path d="M-5,-472 L5,-472 L8,-412 L0,-398 L-8,-412Z" fill="#8a1c2c"/><path d="M-18,-486 L-4,-380 M18,-486 L4,-380" stroke="#000" stroke-opacity=".35" stroke-width="3"/>`;
-  else if (st.k === 'kurta') torso = `<path d="M-56,-478 C-60,-400 -60,-260 -66,-150 L66,-150 C60,-260 60,-400 56,-478 C30,-492 -30,-492 -56,-478Z" fill="${st.c}"/><path d="M0,-486 L0,-380" stroke="${st.b}" stroke-width="5"/><path d="M-66,-160 L66,-160" stroke="${st.b}" stroke-width="6"/><path d="M32,-486 C12,-430 -28,-360 -54,-300 L-36,-292 C-12,-350 26,-420 48,-480Z" fill="#fbf7ee" stroke="${st.b}" stroke-width="3"/>`;
+  else if (st.k === 'kurta') torso = `<g class="hem"><path d="M-60,-310 C-61,-250 -63,-200 -66,-150 L66,-150 C63,-200 61,-250 60,-310Z" fill="${st.c}"/><path d="M-66,-160 L66,-160" stroke="${st.b}" stroke-width="6"/></g><path d="M-56,-478 C-60,-420 -60,-350 -60,-300 L60,-300 C60,-350 60,-420 56,-478 C30,-492 -30,-492 -56,-478Z" fill="${st.c}"/><path d="M0,-486 L0,-380" stroke="${st.b}" stroke-width="5"/><path d="M32,-486 C12,-430 -28,-360 -54,-300 L-36,-292 C-12,-350 26,-420 48,-480Z" fill="#fbf7ee" stroke="${st.b}" stroke-width="3"/>`;
   else torso = `<path d="M-54,-478 C-56,-450 -54,-420 -50,-400 L50,-400 C54,-420 56,-450 54,-478 C30,-492 -30,-492 -54,-478Z" fill="${st.bl}"/><path d="M-50,-400 L50,-400 L48,-300 L-48,-300Z" fill="${skin}"/><path d="M30,-488 C12,-430 -20,-360 -50,-300 L-12,-300 C12,-360 42,-430 56,-472Z" fill="${st.c}"/><path d="M30,-488 C12,-430 -20,-360 -50,-300" stroke="${st.b}" stroke-width="9" fill="none"/>`;
   const hair = woman
-    ? `<path d="M-33,-536 C-36,-590 36,-590 33,-536 C29,-568 -29,-568 -33,-536Z" fill="${st.hair}"/><path d="M31,-562 C46,-540 44,-510 34,-492" stroke="#fbf7ee" stroke-width="8" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/><circle cy="-556" r="3.5" fill="#c8102e"/>`
+    ? `<path d="M-33,-536 C-36,-590 36,-590 33,-536 C29,-568 -29,-568 -33,-536Z" fill="${st.hair}"/><path d="M31,-562 C46,-540 44,-510 34,-492" stroke="#fbf7ee" stroke-width="8" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/>`
     : `<path d="M-31,-546 C-33,-588 33,-588 31,-546 C27,-568 -27,-568 -31,-546Z" fill="${st.hair}"/>`;
-  return `<ellipse class="shd" cx="0" cy="0" rx="74" ry="13" fill="#000" opacity=".35"/>${legs}<g class="up">${torso}<rect x="-11" y="-508" width="22" height="32" fill="${skin}"/><ellipse cx="0" cy="-540" rx="30" ry="36" fill="${skin}"/><ellipse cx="-11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><ellipse cx="11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><path d="M-8,-520 q8,6 16,0" stroke="#5a2a1a" stroke-width="2.5" fill="none"/>${hair}${arm('L')}${arm('R')}<text class="pname" y="-612"></text></g>`;
+  return `<ellipse class="shd" cx="0" cy="0" rx="74" ry="13" fill="#000" opacity=".35"/>${legs}<g class="up">${torso}<rect x="-11" y="-508" width="22" height="32" fill="${skin}"/><ellipse cx="0" cy="-540" rx="30" ry="36" fill="${skin}"/>${hair}<g class="face"><ellipse cx="-11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><ellipse cx="11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><path d="M-8,-520 q8,6 16,0" stroke="#5a2a1a" stroke-width="2.5" fill="none"/><path d="M0,-536 l-3,9 h5" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none"/>${woman ? '<circle cy="-556" r="3.5" fill="#c8102e"/>' : ''}</g>${arm('L')}${arm('R')}<text class="pname" y="-612"></text></g>`;
 }
 const chairSVG = `<path d="M-96,-150 L-96,-470 C-96,-500 96,-500 96,-470 L96,-150Z" fill="#ece6da"/><path d="M-96,-470 C-96,-500 96,-500 96,-470" stroke="#d6a640" stroke-width="8" fill="none"/><rect x="-118" y="-260" width="30" height="130" rx="10" fill="#e4ddd0"/><rect x="88" y="-260" width="30" height="130" rx="10" fill="#e4ddd0"/><rect x="-78" y="-168" width="156" height="36" rx="8" fill="#f6f2ea"/><path d="M-78,-136 L78,-136 L84,0 L-84,0Z" fill="#ddd6c8"/><path d="M-40,-136 L-44,0 M0,-136 L0,0 M40,-136 L44,0" stroke="#000" stroke-opacity=".06" stroke-width="5"/>`;
 const SPOT = {x: 0, y: 660}, PATHY = 525, CHAIRY = 500;
@@ -440,53 +441,73 @@ function buildPeople() {
     g.innerHTML = personSVG(STY[i % STY.length], SKIN[(i * 5 + 1) % SKIN.length]);
     $('pback').appendChild(g);
     const q = s => g.querySelector(s);
-    const f = {i, el: g, up: q('.up'), legs: q('.legs'), lL: q('.lL'), lR: q('.lR'), skirt: q('.skirt'), aL: q('.aL'), aR: q('.aR'), taperEl: q('.taper'), tfl: q('.tfl'), label: q('.pname'),
+    const f = {i, el: g, up: q('.up'), legs: q('.legs'), lL: q('.lL'), lR: q('.lR'), skirt: q('.skirt'), aL: q('.aL'), aR: q('.aR'), fL: q('.fL'), fR: q('.fR'), face: q('.face'), lap: q('.lap'), hem: q('.hem'), thL: q('.lL .th'), thR: q('.lR .th'), ftL: q('.ftL'), ftR: q('.ftR'), dir: 0, lookS: 0, nam: 0, taperEl: q('.taper'), tfl: q('.tfl'), label: q('.pname'),
       home: {x: chairX(i, n), y: CHAIRY}, x: chairX(i, n), y: CHAIRY, sit: 1, walk: 0, ph: 0, arm: 0, taper: 0, bow: 0, state: 'seat', chain: Promise.resolve(), name: '', gen: 0};
     figs.push(f); pose(f);
   }
 }
-function armAngleFor(f, ext) {
-  // rest 4°, holding the taper up -30°, reaching to the wick: solved so the taper tip meets the front wick
-  if (ext <= 0) return 4;
-  let reach = -30;
-  if (ext > 1) {
-    const s = depth(f.y), sx = f.x + 52 * s, sy = f.y - 472 * s, w = wickPos(focusIdx() ?? 0, S.n), tx = w.x, ty = w.y - 14;
-    let best = 1e9;
-    for (let a = -100; a <= 0; a += 1) { const r = a * Math.PI / 180, hx = sx - 236 * s * Math.sin(r), hy = sy + 236 * s * Math.cos(r), px = hx + 92 * s * Math.cos(r), py = hy + 92 * s * Math.sin(r), d = Math.hypot(px - tx, py - ty); if (d < best) { best = d; reach = a; } }
-    return -30 + (reach + 30) * Math.min(1, ext - 1);
-  }
-  return 4 + (-34) * ext;
+function reachAngle(f) {
+  // upper-arm angle (forearm straight) that puts the taper tip on the front wick
+  const s = depth(f.y), sx = f.x + 52 * s, sy = f.y - 472 * s, w = wickPos(focusIdx() ?? 0, S.n), tx = w.x, ty = w.y - 14;
+  let best = 1e9, reach = -40;
+  for (let a = -110; a <= 0; a += 1) { const r = a * Math.PI / 180, hx = sx - 236 * s * Math.sin(r), hy = sy + 236 * s * Math.cos(r), px = hx + 92 * s * Math.cos(r), py = hy + 92 * s * Math.sin(r), d = Math.hypot(px - tx, py - ty); if (d < best) { best = d; reach = a; } }
+  return reach;
 }
-function pose(f) {
-  const s = depth(f.y), sw = f.walk ? Math.sin(f.ph) * 22 : 0, bob = f.walk ? -Math.abs(Math.sin(f.ph)) * 10 : 0;
-  f.el.setAttribute('transform', `translate(${f.x.toFixed(1)},${f.y.toFixed(1)}) scale(${s.toFixed(3)})`);
-  f.up.setAttribute('transform', `translate(0,${(140 * f.sit + bob).toFixed(1)}) rotate(${(f.bow * 10).toFixed(1)},0,-290)`);
-  f.legs.setAttribute('transform', `scale(1,${(1 - .5 * f.sit).toFixed(3)})`);
-  if (f.lL) { f.lL.setAttribute('transform', `rotate(${sw.toFixed(1)},-20,-292)`); f.lR.setAttribute('transform', `rotate(${(-sw).toFixed(1)},20,-292)`); }
-  if (f.skirt) f.skirt.setAttribute('transform', `skewX(${(sw * .25).toFixed(1)})`);
-  const aR = armAngleFor(f, f.arm) + (f.arm ? 0 : -sw * .5);
-  f.aL.setAttribute('transform', `translate(-52,-472) rotate(${(sw * .5 - 4 + f.sit * 10).toFixed(1)})`);
-  f.aR.setAttribute('transform', `translate(52,-472) rotate(${(aR - f.sit * 10).toFixed(1)})`);
+const lerp = (a, b, t) => a + (b - a) * t;
+function pose(f, now) {
+  now = now || performance.now();
+  const s = depth(f.y), wk = f.walk, sn = Math.sin(f.ph), bob = wk ? -Math.abs(sn) * 9 : 0;
+  const breathe = Math.sin(now / 700 + f.i * 1.7) * 1.8;
+  // where the head looks: direction of travel, the lamp, or whoever is walking
+  let look = f.dir || 0;
+  if (!wk && f.state === 'seat') look = actFig && actFig !== f && actFig.state !== 'seat' ? Math.max(-1, Math.min(1, (actFig.x - f.x) / 450)) : Math.sin(now / 2600 + f.i * 2.1) * .45;
+  f.lookS += (look - f.lookS) * .06;
+  const turn = wk ? Math.min(1, Math.abs(f.dir)) : 0;
+  f.el.setAttribute('transform', `translate(${f.x.toFixed(1)},${f.y.toFixed(1)}) scale(${(s * (1 - .1 * turn)).toFixed(3)},${s.toFixed(3)})`);
+  f.up.setAttribute('transform', `translate(0,${(140 * f.sit + bob + breathe * (1 - wk)).toFixed(1)}) rotate(${(f.lookS * (wk ? 3 : 1) + sn * wk * 1.5 + f.bow * 10).toFixed(2)},0,-290)`);
+  f.face.setAttribute('transform', `translate(${(f.lookS * 8).toFixed(1)},${(f.bow * 3).toFixed(1)})`);
+  if (f.hem) f.hem.setAttribute('transform', `translate(0,-310) scale(1,${(1 - .72 * f.sit).toFixed(3)}) translate(0,310)`);
+  f.lap.setAttribute('opacity', Math.max(0, (f.sit - .4) / .6).toFixed(2));
+  const liftL = wk ? Math.max(0, sn) * 26 : 0, liftR = wk ? Math.max(0, -sn) * 26 : 0;
+  if (f.skirt) {
+    f.legs.setAttribute('transform', `scale(1,${(1 - .5 * f.sit).toFixed(3)})`);
+    f.skirt.setAttribute('transform', `skewX(${(sn * wk * 3).toFixed(1)})`);
+    f.ftL.setAttribute('transform', `translate(0,${(-liftL * .5).toFixed(1)})`); f.ftR.setAttribute('transform', `translate(0,${(-liftR * .5).toFixed(1)})`);
+  } else {
+    const th = (1 - f.sit).toFixed(3);
+    f.lL.setAttribute('transform', `translate(0,${(-liftL).toFixed(1)})`); f.lR.setAttribute('transform', `translate(0,${(-liftR).toFixed(1)})`);
+    f.thL.setAttribute('transform', `translate(0,-160) scale(1,${th}) translate(0,160)`); f.thR.setAttribute('transform', `translate(0,-160) scale(1,${th}) translate(0,160)`);
+  }
+  // arms: upper-arm angle u and elbow bend e, blended between key poses
+  let uL = lerp(4, 12, f.sit), eL = lerp(-8, -52, f.sit), uR = lerp(-4, -12, f.sit), eR = lerp(8, 52, f.sit);
+  if (wk) { uL += sn * 6; uR += sn * 6; eL -= 10; eR += 10; }
+  if (f.arm > 0) {
+    const h = Math.min(1, f.arm); uR = lerp(uR, -14, h); eR = lerp(eR, -96, h);
+    if (f.arm > 1) { const k = Math.min(1, f.arm - 1); uR = lerp(uR, reachAngle(f), k); eR = lerp(eR, 0, k); }
+  }
+  if (f.nam) { uL = lerp(uL, 14, f.nam); eL = lerp(eL, -147, f.nam); uR = lerp(uR, -14, f.nam); eR = lerp(eR, 147, f.nam); }
+  f.aL.setAttribute('transform', `translate(-52,-472) rotate(${uL.toFixed(1)})`); f.fL.setAttribute('transform', `translate(0,118) rotate(${eL.toFixed(1)})`);
+  f.aR.setAttribute('transform', `translate(52,-472) rotate(${uR.toFixed(1)})`); f.fR.setAttribute('transform', `translate(0,118) rotate(${eR.toFixed(1)})`);
   f.taperEl.setAttribute('opacity', f.taper.toFixed(2));
-  f.tfl.setAttribute('transform', `translate(92,234) rotate(${(-aR).toFixed(1)})`);
-  f.label.textContent = f.name;
+  f.tfl.setAttribute('transform', `translate(92,116) rotate(${(-(uR + eR)).toFixed(1)})`);
+  if (f.label.textContent !== f.name) f.label.textContent = f.name;
   const par = f.y > 600 ? $('pfront') : $('pback'); if (f.el.parentNode !== par) par.appendChild(f.el);
 }
 function walkTo(f, x, y, gen) {
   const x0 = f.x, y0 = f.y, d = Math.hypot(x - x0, y - y0); if (d < 1) return Promise.resolve();
-  f.walk = 1; const ph0 = f.ph;
-  return tween(d / .5, t => { if (f.gen !== gen) return; f.x = x0 + (x - x0) * t; f.y = y0 + (y - y0) * t; f.ph = ph0 + d * t * .028; pose(f); }).then(() => { if (f.gen === gen) { f.walk = 0; pose(f); } });
+  f.walk = 1; const ph0 = f.ph; f.dir = Math.abs(x - x0) > Math.abs(y - y0) * .4 ? Math.sign(x - x0) : 0;
+  return tween(d / .5, t => { if (f.gen !== gen) return; f.x = x0 + (x - x0) * t; f.y = y0 + (y - y0) * t; f.ph = ph0 + d * t * .028; pose(f); }).then(() => { if (f.gen === gen) { f.walk = 0; f.dir = 0; pose(f); } });
 }
 const anim = (f, key, to, dur, gen) => { const a = f[key]; return tween(dur, t => { if (f.gen !== gen) return; f[key] = a + (to - a) * ease(t); pose(f); }); };
 function goLamp(f, name, instant) {
   const gen = ++f.gen; f.name = name || ''; f.state = 'going';
-  if (instant || reduce) { Object.assign(f, {x: SPOT.x, y: SPOT.y, sit: 0, walk: 0, arm: 1, taper: 1, bow: 0, state: 'lamp'}); pose(f); f.ready = Promise.resolve(); return; }
+  if (instant || reduce) { Object.assign(f, {x: SPOT.x, y: SPOT.y, sit: 0, walk: 0, arm: 1, taper: 1, bow: 0, nam: 0, dir: .7, state: 'lamp'}); pose(f); f.ready = Promise.resolve(); return; }
   f.ready = (async () => {
     await anim(f, 'sit', 0, 600, gen);
     if (f.gen !== gen) return;
     f.taper = 1; await walkTo(f, f.x, PATHY, gen); await walkTo(f, SPOT.x, PATHY, gen); await walkTo(f, SPOT.x, SPOT.y, gen);
     if (f.gen !== gen) return;
-    await anim(f, 'arm', 1, 400, gen); if (f.gen === gen) f.state = 'lamp';
+    f.dir = .7; await anim(f, 'arm', 1, 400, gen); if (f.gen === gen) f.state = 'lamp';
   })();
 }
 async function lightBy(f) {
@@ -494,13 +515,13 @@ async function lightBy(f) {
   await anim(f, 'arm', 2, 350, gen); await wait(1100);
   if (f.gen !== gen) return;
   await anim(f, 'arm', 0, 400, gen); f.taper = 0; f.name = ''; pose(f);
-  await anim(f, 'bow', 1, 350, gen); await wait(250); await anim(f, 'bow', 0, 350, gen);
-  await wait(500); if (f.gen === gen) goSeat(f);
+  f.dir = 0; await anim(f, 'nam', 1, 450, gen); await anim(f, 'bow', 1, 350, gen); await wait(500); await anim(f, 'bow', 0, 350, gen);
+  await anim(f, 'nam', 0, 400, gen); if (f.gen === gen) goSeat(f);
 }
 async function goSeat(f, instant) {
   const gen = ++f.gen; f.name = ''; f.state = 'back';
-  if (instant || reduce) { Object.assign(f, {x: f.home.x, y: f.home.y, sit: 1, walk: 0, arm: 0, taper: 0, bow: 0, state: 'seat'}); pose(f); return; }
-  await anim(f, 'arm', 0, 300, gen); f.taper = 0;
+  if (instant || reduce) { Object.assign(f, {x: f.home.x, y: f.home.y, sit: 1, walk: 0, arm: 0, taper: 0, bow: 0, nam: 0, dir: 0, state: 'seat'}); pose(f); return; }
+  await anim(f, 'arm', 0, 300, gen); f.taper = 0; f.nam = 0; f.bow = 0;
   await walkTo(f, f.x, PATHY, gen); await walkTo(f, f.home.x, PATHY, gen); await walkTo(f, f.home.x, f.home.y, gen);
   await anim(f, 'sit', 1, 600, gen); if (f.gen === gen) f.state = 'seat';
 }
@@ -557,6 +578,7 @@ function frame(now) {
     const p = wickPosAt(S.all.wick, S.n, Math.PI / 2 - 2 * Math.PI * S.all.wick / S.n);
     [...og.children].forEach((el, k) => { if (reduce) return; const ang = ((now - orbT0) / 1000) * 360 / (5 + k % 4) + k * 47; el.setAttribute('transform', `rotate(${(ang % 360).toFixed(1)},${p.x.toFixed(1)},${(p.y - 20).toFixed(1)})`); });
   }
+  if (!reduce) figs.forEach(f => pose(f, now));
   requestAnimationFrame(frame);
 }
 
