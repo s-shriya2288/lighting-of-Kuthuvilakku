@@ -152,6 +152,7 @@ h1[contenteditable=true]:hover,#sub[contenteditable=true]:hover,h1[contenteditab
         <radialGradient id="hvig" cx="300" cy="300" r="2600" gradientUnits="userSpaceOnUse"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
       </defs>
       <g id="hall"></g>
+      <g id="riser"></g>
       <g id="chairs"></g>
       <g id="podium"></g>
       <g id="pback"></g>
@@ -368,15 +369,15 @@ function buildHall() {
   h += R(-1600, -1290, 3800, 170, '#b5aa94') + `<text x="300" y="-1180" class="plq">WELCOME</text>`;
   // stage opening: curtain, valance, backdrop banner
   h += R(-1600, -1120, 3800, 1620, 'url(#hcurt)') + R(-1600, -1120, 3800, 120, '#0b1230');
-  h += R(-760, -470, 2120, 800, '#ffffff', 'rx="4"');
-  h += `<path d="M-760,-470 L-430,-470 L-580,330 L-760,330Z" fill="#2f6e9e"/><path d="M-430,-470 L-340,-470 L-490,330 L-580,330Z" fill="#a9bccd"/><path d="M-340,-470 L-310,-470 L-460,330 L-490,330Z" fill="#dce5ee"/>`;
-  h += `<path d="M1360,-470 L1120,-470 L1240,330 L1360,330Z" fill="#2f6e9e"/><path d="M1120,-470 L1050,-470 L1170,330 L1240,330Z" fill="#a9bccd"/>`;
-  h += `<text x="300" y="-394" class="bk">INTERNATIONAL VIRTUAL CONFERENCE</text><text x="300" y="-352" class="bon">on</text><text id="btitle" x="300" y="-278" class="bt"></text><text id="bsub" x="300" y="-222" class="bs"></text>`;
+  h += R(-760, -530, 2120, 860, '#ffffff', 'rx="4"');
+  h += `<path d="M-760,-530 L-430,-530 L-580,330 L-760,330Z" fill="#2f6e9e"/><path d="M-430,-530 L-340,-530 L-490,330 L-580,330Z" fill="#a9bccd"/><path d="M-340,-530 L-310,-530 L-460,330 L-490,330Z" fill="#dce5ee"/>`;
+  h += `<path d="M1360,-530 L1120,-530 L1240,330 L1360,330Z" fill="#2f6e9e"/><path d="M1120,-530 L1050,-530 L1170,330 L1240,330Z" fill="#a9bccd"/>`;
+  h += `<text x="300" y="-430" class="bk">INTERNATIONAL VIRTUAL CONFERENCE</text><text x="300" y="-390" class="bon">on</text><text id="btitle" x="300" y="-318" class="bt"></text><text id="bsub" x="300" y="-264" class="bs"></text>`;
   const img = (n, x, y, w, hh) => `<image href="/logos/${n}.png" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMid meet"/>`;
-  h += img('srm', -4, -206, 608, 190);
-  h += `<text x="-267" y="-12" class="bp">International Academic Partners</text><text x="780" y="-12" class="bp">Corporate &amp; National Knowledge Partners</text>`;
-  h += img('lincoln', -500, 6, 179, 60) + img('lihe', -296, 4, 56, 64) + img('utas', -214, 4, 44, 64) + img('uef', -140, 6, 104, 60);
-  h += img('tata', 540, 12, 150, 54) + img('lsc', 712, 6, 122, 60) + img('mma', 856, 6, 138, 60);
+  h += img('srm', 10, -250, 580, 180);
+  h += `<text x="-216" y="-240" class="bp">International Academic Partners</text><text x="822" y="-240" class="bp">Corporate &amp; National Knowledge Partners</text>`;
+  h += img('lincoln', -392, -224, 150, 50) + img('lihe', -236, -226, 46, 54) + img('utas', -184, -226, 38, 54) + img('uef', -140, -224, 96, 50);
+  h += img('tata', 640, -220, 130, 46) + img('lsc', 778, -224, 104, 52) + img('mma', 888, -224, 118, 52);
   h += R(-760, 232, 2120, 98, '#bcd6ec');
   // stage floor in perspective with boards
   const hw = y => 2000 * depth(y) / depth(SF);
@@ -418,24 +419,33 @@ function buildHall() {
 /* people on stage */
 const SKIN = ['#c68a5e', '#a8714a', '#8a5a3a', '#d9a47a', '#b57b52', '#9a6542'];
 const STY = [
-  {k: 'saree', c: '#9b1b3a', b: '#e8b04a', bl: '#e8b04a', hair: '#1a1210'},
-  {k: 'suit', c: '#1f2a44', hair: '#2a2420'},
-  {k: 'kurta', c: '#efe2c2', b: '#c8942e', hair: '#bdb6ad'},
-  {k: 'saree', c: '#1d6b52', b: '#f0c35a', bl: '#7a1b2a', hair: '#14100e'},
-  {k: 'suit', c: '#3a3a42', hair: '#9a948c'},
-  {k: 'kurta', c: '#f6f2e8', b: '#d2a64a', hair: '#1e1814'},
-  {k: 'saree', c: '#5a2a7a', b: '#e8b04a', bl: '#e8b04a', hair: '#1a1210'},
-  {k: 'suit', c: '#2b2f3a', hair: '#1a1612'}];
+  {k: 'bandh', c: '#f3ead6', hair: '#2a2420', sash: '#8a1c2c'},
+  {k: 'saree', c: '#7a1030', b: '#e8b04a', bl: '#e8b04a', hair: '#1a1210'},
+  {k: 'suit', c: '#1f2a44', hair: '#9a948c'},
+  {k: 'bandh', c: '#efe6d0', hair: '#bdb6ad', sash: '#1d4f8a'},
+  {k: 'saree', c: '#0f5c4a', b: '#f0c35a', bl: '#0f5c4a', hair: '#14100e'},
+  {k: 'bandh', c: '#f6f1e4', hair: '#1e1814', sash: '#c8942e'},
+  {k: 'suit', c: '#2b2f3a', hair: '#1a1612'},
+  {k: 'saree', c: '#5a1f6a', b: '#e8b04a', bl: '#e8b04a', hair: '#1a1210'},
+  {k: 'bandh', c: '#f1ead8', hair: '#8a8278', sash: '#0f5c4a'},
+  {k: 'kurta', c: '#f4f0e6', b: '#d2a64a', hair: '#1e1814'},
+  {k: 'saree', c: '#b0103c', b: '#f0c35a', bl: '#f0c35a', hair: '#14100e'},
+  {k: 'suit', c: '#3a3a42', hair: '#2a2420'},
+  {k: 'bandh', c: '#f3ead6', hair: '#1a1612', sash: '#7a1030'},
+  {k: 'saree', c: '#1d3f7a', b: '#e8b04a', bl: '#1d3f7a', hair: '#1a1210'},
+  {k: 'bandh', c: '#efe6d0', hair: '#bdb6ad', sash: '#c8942e'},
+  {k: 'suit', c: '#1f2a44', hair: '#1e1814'}];
 function personSVG(st, skin) {
   const woman = st.k === 'saree';
   const legs = woman
     ? `<g class="legs"><ellipse class="ftL" cx="-16" cy="-6" rx="16" ry="8" fill="#3a2418"/><ellipse class="ftR" cx="16" cy="-6" rx="16" ry="8" fill="#3a2418"/><g class="skirt"><path d="M-46,-300 C-52,-200 -62,-80 -66,-12 L66,-12 C62,-80 52,-200 46,-300Z" fill="${st.c}"/><path d="M-66,-12 L66,-12 L63,-46 L-63,-46Z" fill="${st.b}"/><path d="M-18,-290 L-28,-48 M2,-292 L2,-48 M22,-290 L30,-48" stroke="#000" stroke-opacity=".16" stroke-width="4" fill="none"/></g><g class="lap" opacity="0"><ellipse cx="0" cy="-286" rx="70" ry="44" fill="${st.c}"/><path d="M-66,-300 C-30,-262 30,-262 66,-300" stroke="${st.b}" stroke-width="10" fill="none"/></g></g>`
-    : (() => { const tr = st.k === 'suit' ? '#171c28' : '#f4f1ea'; const leg = (sd, x0, fx) => `<g class="l${sd}"><g class="th"><rect x="${x0}" y="-298" width="34" height="160" rx="14" fill="${tr}"/></g><rect x="${x0}" y="-162" width="34" height="152" rx="14" fill="${tr}"/><ellipse cx="${fx}" cy="-8" rx="25" ry="10" fill="#1a120c"/></g>`;
+    : (() => { const tr = st.k === 'suit' ? '#171c28' : st.k === 'bandh' ? '#ebe3d0' : '#f4f1ea'; const leg = (sd, x0, fx) => `<g class="l${sd}"><g class="th"><rect x="${x0}" y="-298" width="34" height="160" rx="14" fill="${tr}"/></g><rect x="${x0}" y="-162" width="34" height="152" rx="14" fill="${tr}"/><ellipse cx="${fx}" cy="-8" rx="25" ry="10" fill="#1a120c"/></g>`;
       return `<g class="legs">${leg('L', -38, -26)}${leg('R', 4, 26)}<g class="lap" opacity="0"><rect x="-54" y="-182" width="108" height="46" rx="20" fill="${tr}"/><ellipse cx="-23" cy="-152" rx="25" ry="20" fill="${tr}" stroke="#000" stroke-opacity=".18" stroke-width="3"/><ellipse cx="23" cy="-152" rx="25" ry="20" fill="${tr}" stroke="#000" stroke-opacity=".18" stroke-width="3"/></g></g>`; })();
   const sleeve = woman ? st.bl : st.c;
   const arm = side => `<g class="a${side}"><rect x="-13" y="-8" width="26" height="134" rx="13" fill="${skin}"/><rect x="-15" y="-12" width="30" height="${woman ? 72 : 138}" rx="14" fill="${sleeve}"/><g class="f${side}" transform="translate(0,118)"><rect x="-12" y="-12" width="24" height="128" rx="12" fill="${skin}"/>${woman ? '' : `<rect x="-14" y="-14" width="28" height="106" rx="13" fill="${sleeve}"/>`}<circle cy="118" r="15" fill="${skin}"/>${side === 'R' ? `<g class="taper" opacity="0"><rect x="2" y="113" width="90" height="7" rx="3" fill="url(#br)"/><g class="tfl" transform="translate(92,116)"><circle cy="-10" r="26" fill="url(#glow)"/><g transform="scale(.5)"><g class="fk"><use href="#flame" class="fo"/><use href="#core" class="fi"/></g></g></g></g>` : ''}</g></g>`;
   let torso;
   if (st.k === 'suit') torso = `<path d="M-58,-478 C-62,-420 -56,-330 -52,-262 L52,-262 C56,-330 62,-420 58,-478 C30,-492 -30,-492 -58,-478Z" fill="${st.c}"/><path d="M-18,-486 L18,-486 L0,-392Z" fill="#f4f4f0"/><path d="M-5,-472 L5,-472 L8,-412 L0,-398 L-8,-412Z" fill="#8a1c2c"/><path d="M-18,-486 L-4,-380 M18,-486 L4,-380" stroke="#000" stroke-opacity=".35" stroke-width="3"/>`;
+  else if (st.k === 'bandh') torso = `<path d="M-58,-478 C-62,-420 -58,-330 -54,-256 L54,-256 C58,-330 62,-420 58,-478 C30,-492 -30,-492 -58,-478Z" fill="${st.c}" stroke="#000" stroke-opacity=".12" stroke-width="2"/><rect x="-17" y="-496" width="34" height="18" rx="5" fill="${st.c}" stroke="#000" stroke-opacity=".18" stroke-width="2"/><path d="M0,-480 L0,-258" stroke="#000" stroke-opacity=".18" stroke-width="2"/>${[-458, -420, -382, -344, -306].map(y => `<circle cx="5" cy="${y}" r="4.5" fill="#d6a640"/>`).join('')}<path d="M-46,-300 h26" stroke="#000" stroke-opacity=".15" stroke-width="2"/>${st.sash ? `<path d="M34,-486 C14,-420 -24,-330 -56,-272 L-32,-260 C-4,-320 36,-410 56,-474Z" fill="${st.sash}" stroke="#e8c069" stroke-width="3"/>` : ''}`;
   else if (st.k === 'kurta') torso = `<g class="hem"><path d="M-60,-310 C-61,-250 -63,-200 -66,-150 L66,-150 C63,-200 61,-250 60,-310Z" fill="${st.c}"/><path d="M-66,-160 L66,-160" stroke="${st.b}" stroke-width="6"/></g><path d="M-56,-478 C-60,-420 -60,-350 -60,-300 L60,-300 C60,-350 60,-420 56,-478 C30,-492 -30,-492 -56,-478Z" fill="${st.c}"/><path d="M0,-486 L0,-380" stroke="${st.b}" stroke-width="5"/><path d="M32,-486 C12,-430 -28,-360 -54,-300 L-36,-292 C-12,-350 26,-420 48,-480Z" fill="#fbf7ee" stroke="${st.b}" stroke-width="3"/>`;
   else torso = `<path d="M-54,-478 C-56,-450 -54,-420 -50,-400 L50,-400 C54,-420 56,-450 54,-478 C30,-492 -30,-492 -54,-478Z" fill="${st.bl}"/><path d="M-50,-400 L50,-400 L48,-300 L-48,-300Z" fill="${skin}"/><path d="M30,-488 C12,-430 -20,-360 -50,-300 L-12,-300 C12,-360 42,-430 56,-472Z" fill="${st.c}"/><path d="M30,-488 C12,-430 -20,-360 -50,-300" stroke="${st.b}" stroke-width="9" fill="none"/>`;
   const hair = woman
@@ -443,29 +453,36 @@ function personSVG(st, skin) {
     : `<path d="M-31,-546 C-33,-588 33,-588 31,-546 C27,-568 -27,-568 -31,-546Z" fill="${st.hair}"/>`;
   return `<ellipse class="shd" cx="0" cy="0" rx="74" ry="13" fill="#000" opacity=".35"/>${legs}<g class="up">${torso}<rect x="-11" y="-508" width="22" height="32" fill="${skin}"/><ellipse cx="0" cy="-540" rx="30" ry="36" fill="${skin}"/>${hair}<g class="face"><ellipse cx="-11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><ellipse cx="11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><path d="M-8,-520 q8,6 16,0" stroke="#5a2a1a" stroke-width="2.5" fill="none"/><path d="M0,-536 l-3,9 h5" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none"/>${woman ? '<circle cy="-556" r="3.5" fill="#c8102e"/>' : ''}</g>${arm('L')}${arm('R')}<text class="pname" y="-612"></text></g>`;
 }
-const chairSVG = `<path d="M-96,-150 L-96,-470 C-96,-500 96,-500 96,-470 L96,-150Z" fill="#ece6da"/><path d="M-96,-470 C-96,-500 96,-500 96,-470" stroke="#d6a640" stroke-width="8" fill="none"/><rect x="-118" y="-260" width="30" height="130" rx="10" fill="#e4ddd0"/><rect x="88" y="-260" width="30" height="130" rx="10" fill="#e4ddd0"/><rect x="-78" y="-168" width="156" height="36" rx="8" fill="#f6f2ea"/><path d="M-78,-136 L78,-136 L84,0 L-84,0Z" fill="#ddd6c8"/><path d="M-40,-136 L-44,0 M0,-136 L0,0 M40,-136 L44,0" stroke="#000" stroke-opacity=".06" stroke-width="5"/>`;
-const SPOT = {x: 0, y: 660}, PATHY = 525, CHAIRY = 500;
+const chairSVG = `<path d="M-96,-150 L-96,-470 C-96,-500 96,-500 96,-470 L96,-150Z" fill="#f4f1ea" stroke="#d6cdbb" stroke-width="3"/><path d="M-72,-172 L-72,-446 C-72,-468 72,-468 72,-446 L72,-172Z" fill="#8a1c2c"/><path d="M-72,-446 C-72,-468 72,-468 72,-446" stroke="#c8942e" stroke-width="5" fill="none"/><rect x="-118" y="-262" width="30" height="132" rx="10" fill="#efe9de"/><rect x="88" y="-262" width="30" height="132" rx="10" fill="#efe9de"/><rect x="-80" y="-170" width="160" height="38" rx="9" fill="#8a1c2c"/><path d="M-80,-134 L80,-134 L86,0 L-86,0Z" fill="#ece6da"/><path d="M-80,-134 L80,-134" stroke="#c8942e" stroke-width="4"/>`;
+const SPOT = {x: 0, y: 660}, PATHY = 562, CHAIRY = 522, BACKY = 456, LIFT = 140;
 let figs = [], figN = -1, attendant = null;
 const vipCount = () => Math.max(1, S.together && S.n > 1 ? S.n - 1 : S.n);
-function chairX(i, n) {
-  // fill inner seats first, alternating left and right of the lamp
-  const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), gap = n > 6 ? 200 : 235;
-  return 300 + side * (390 + k * gap);
+function seatPlan(n) {
+  // front row: VIPs take the seats nearest the lamp, alternating left and right; the rest of both rows are dignitaries
+  const front = [];
+  const nf = Math.max(8, n + (n % 2));
+  for (let k = 0; k < nf; k++) front.push({x: 300 + (k % 2 ? 1 : -1) * (245 + Math.floor(k / 2) * (nf > 8 ? 190 : 215)), y: CHAIRY, lift: 0});
+  const back = [];
+  for (let k = 0; k < 8; k++) back.push({x: 300 + (k - 3.5) * 235, y: BACKY, lift: LIFT});
+  return front.concat(back);
 }
 function buildPeople() {
   const n = vipCount(); figN = n; figs = [];
+  const plan = seatPlan(n), d0 = depth(BACKY);
+  // carpeted riser for the back row
+  let rz = `<path d="M-1500,${BACKY - LIFT * d0 - 12} L2100,${BACKY - LIFT * d0 - 12} L2100,${BACKY - LIFT * d0 + 14} L-1500,${BACKY - LIFT * d0 + 14}Z" fill="#6b1424"/><rect x="-1500" y="${BACKY - LIFT * d0 + 14}" width="3600" height="${LIFT * d0 + 10}" fill="#3a0c14"/><rect x="-1500" y="${BACKY - LIFT * d0 + 12}" width="3600" height="5" fill="#c8942e"/>`;
   let ch = '';
-  for (let i = 0; i < n; i++) ch += `<g transform="translate(${chairX(i, n)},${CHAIRY}) scale(${depth(CHAIRY).toFixed(3)})">${chairSVG}</g>`;
-  $('chairs').innerHTML = ch; $('pback').innerHTML = ''; $('pfront').innerHTML = '';
-  for (let i = 0; i < n; i++) {
+  plan.forEach(p => { const c = `<g transform="translate(${p.x},${(p.y - p.lift * depth(p.y)).toFixed(1)}) scale(${depth(p.y).toFixed(3)})">${chairSVG}</g>`; if (p.lift) rz += c; else ch += c; });
+  $('riser').innerHTML = rz; $('chairs').innerHTML = ch; $('pback').innerHTML = ''; $('pfront').innerHTML = '';
+  plan.forEach((p, i) => {
     const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pp');
     g.innerHTML = personSVG(STY[i % STY.length], SKIN[(i * 5 + 1) % SKIN.length]);
-    $('pback').appendChild(g);
+    (p.lift ? $('riser') : $('pback')).appendChild(g);
     const q = s => g.querySelector(s);
     const f = {i, el: g, up: q('.up'), legs: q('.legs'), lL: q('.lL'), lR: q('.lR'), skirt: q('.skirt'), aL: q('.aL'), aR: q('.aR'), fL: q('.fL'), fR: q('.fR'), face: q('.face'), lap: q('.lap'), hem: q('.hem'), thL: q('.lL .th'), thR: q('.lR .th'), ftL: q('.ftL'), ftR: q('.ftR'), dir: 0, lookS: 0, nam: 0, taperEl: q('.taper'), tfl: q('.tfl'), label: q('.pname'),
-      home: {x: chairX(i, n), y: CHAIRY}, x: chairX(i, n), y: CHAIRY, sit: 1, walk: 0, ph: 0, arm: 0, taper: 0, bow: 0, state: 'seat', chain: Promise.resolve(), name: '', gen: 0};
+      lift: p.lift, fixed: !!p.lift, home: {x: p.x, y: p.y}, x: p.x, y: p.y, sit: 1, walk: 0, ph: 0, arm: 0, taper: 0, bow: 0, state: 'seat', chain: Promise.resolve(), name: '', gen: 0};
     figs.push(f); pose(f);
-  }
+  });
   // an attendant who stands by the lamp and watches it
   const ag = document.createElementNS(NS, 'g'); ag.setAttribute('class', 'pp');
   ag.innerHTML = personSVG({k: 'saree', c: '#f1e6cc', b: '#c8942e', bl: '#b0103c', hair: '#16100c'}, '#b57b52');
@@ -490,10 +507,10 @@ function pose(f, now) {
   // where the head looks: direction of travel, the lamp, or whoever is walking
   let look = f.dir || 0;
   if (f.state === 'attend') look = actFig && actFig.state !== 'seat' && actFig.state !== 'lamp' ? Math.max(-1, Math.min(1, (actFig.x - f.x) / 450)) : -.65 + Math.sin(now / 3100) * .12;
-  else if (!wk && f.state === 'seat') look = actFig && actFig !== f && actFig.state !== 'seat' ? Math.max(-1, Math.min(1, (actFig.x - f.x) / 450)) : Math.sin(now / 2600 + f.i * 2.1) * .45;
+  else if (!wk && f.state === 'seat') look = actFig && actFig !== f && actFig.state !== 'seat' ? Math.max(-1, Math.min(1, (actFig.x - f.x) / 450)) : Math.sin(now / 5200 + f.i * 2.1) * .12;
   f.lookS += (look - f.lookS) * .06;
   const turn = wk ? Math.min(1, Math.abs(f.dir)) : 0;
-  f.el.setAttribute('transform', `translate(${f.x.toFixed(1)},${f.y.toFixed(1)}) scale(${(s * (1 - .1 * turn)).toFixed(3)},${s.toFixed(3)})`);
+  f.el.setAttribute('transform', `translate(${f.x.toFixed(1)},${(f.y - (f.lift || 0) * s).toFixed(1)}) scale(${(s * (1 - .1 * turn)).toFixed(3)},${s.toFixed(3)})`);
   f.up.setAttribute('transform', `translate(0,${(140 * f.sit + bob + breathe * (1 - wk)).toFixed(1)}) rotate(${(f.lookS * (wk ? 3 : 1) + sn * wk * 1.5 + f.bow * 10).toFixed(2)},0,-290)`);
   f.face.setAttribute('transform', `translate(${(f.lookS * 8).toFixed(1)},${(f.bow * 3).toFixed(1)})`);
   if (f.hem) f.hem.setAttribute('transform', `translate(0,-310) scale(1,${(1 - .72 * f.sit).toFixed(3)}) translate(0,310)`);
@@ -521,7 +538,7 @@ function pose(f, now) {
   f.taperEl.setAttribute('opacity', f.taper.toFixed(2));
   f.tfl.setAttribute('transform', `translate(92,116) rotate(${(-(uR + eR)).toFixed(1)})`);
   if (f.label.textContent !== f.name) f.label.textContent = f.name;
-  const par = f.y > 600 ? $('pfront') : $('pback'); if (f.el.parentNode !== par) par.appendChild(f.el);
+  if (!f.fixed) { const par = f.y > 600 ? $('pfront') : $('pback'); if (f.el.parentNode !== par) par.appendChild(f.el); }
 }
 function walkTo(f, x, y, gen) {
   const x0 = f.x, y0 = f.y, d = Math.hypot(x - x0, y - y0); if (d < 1) return Promise.resolve();
