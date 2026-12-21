@@ -371,9 +371,13 @@ function buildHall() {
   h += R(-760, -470, 2120, 800, '#ffffff', 'rx="4"');
   h += `<path d="M-760,-470 L-430,-470 L-580,330 L-760,330Z" fill="#2f6e9e"/><path d="M-430,-470 L-340,-470 L-490,330 L-580,330Z" fill="#a9bccd"/><path d="M-340,-470 L-310,-470 L-460,330 L-490,330Z" fill="#dce5ee"/>`;
   h += `<path d="M1360,-470 L1120,-470 L1240,330 L1360,330Z" fill="#2f6e9e"/><path d="M1120,-470 L1050,-470 L1170,330 L1240,330Z" fill="#a9bccd"/>`;
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) h += `<circle cx="${-270 + c * 34}" cy="${-436 + r * 30}" r="4" fill="#1d2b4f"/>`;
-  h += `<text x="300" y="-376" class="bk">INTERNATIONAL VIRTUAL CONFERENCE</text><text x="300" y="-326" class="bon">on</text><text id="btitle" x="300" y="-240" class="bt"></text><text id="bsub" x="300" y="-176" class="bs"></text><text x="300" y="-110" class="borg">SRM INSTITUTE OF SCIENCE &amp; TECHNOLOGY  |  SRM ONLINE EDUCATION · KTR – CHENNAI</text>`;
-  h += R(-760, 232, 2120, 98, '#bcd6ec') + `<text x="300" y="270" class="bp">In collaboration with Lincoln University College, Malaysia · Lincoln Institute of Higher Education, Australia · University of Technology and Applied Sciences, Shinas, Oman</text><text x="300" y="306" class="bp">Ho Chi Minh City University of Economics and Finance, Vietnam · Tata Communications · Logistics Sector Skill Council · Madras Management Association</text>`;
+  h += `<text x="300" y="-394" class="bk">INTERNATIONAL VIRTUAL CONFERENCE</text><text x="300" y="-352" class="bon">on</text><text id="btitle" x="300" y="-278" class="bt"></text><text id="bsub" x="300" y="-222" class="bs"></text>`;
+  const img = (n, x, y, w, hh) => `<image href="/logos/${n}.png" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMid meet"/>`;
+  h += img('srm', -4, -206, 608, 190);
+  h += `<text x="-267" y="-12" class="bp">International Academic Partners</text><text x="780" y="-12" class="bp">Corporate &amp; National Knowledge Partners</text>`;
+  h += img('lincoln', -500, 6, 179, 60) + img('lihe', -296, 4, 56, 64) + img('utas', -214, 4, 44, 64) + img('uef', -140, 6, 104, 60);
+  h += img('tata', 540, 12, 150, 54) + img('lsc', 712, 6, 122, 60) + img('mma', 856, 6, 138, 60);
+  h += R(-760, 232, 2120, 98, '#bcd6ec');
   // stage floor in perspective with boards
   const hw = y => 2000 * depth(y) / depth(SF);
   h += `<path d="M${300 - hw(SB)},${SB} L${300 + hw(SB)},${SB} L${300 + hw(SF)},${SF} L${300 - hw(SF)},${SF}Z" fill="url(#hfloor)"/>`;

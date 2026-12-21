@@ -226,6 +226,14 @@ const server = http.createServer((req, res) => {
     req.on('close', () => { if (tooBig) { try { res.writeHead(413); res.end('{"ok":false,"error":"too big"}'); } catch (e) {} } });
     return;
   }
+  const lm = /^\/logos\/([a-z]+)\.png$/.exec(u.pathname);
+  if (req.method === 'GET' && lm) {
+    fs.readFile(path.join(__dirname, 'logos', lm[1] + '.png'), (err, buf) => {
+      if (err) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400'}); res.end(buf);
+    });
+    return;
+  }
   if (req.method === 'GET' && u.pathname === '/song') {
     if (!song) { res.writeHead(404); return res.end(); }
     const total = song.buf.length, m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
