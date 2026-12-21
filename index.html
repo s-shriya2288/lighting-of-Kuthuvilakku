@@ -331,9 +331,9 @@ function post(t, d) {
   fs.sort((p, q) => q.L - p.L).forEach(({a, L}) => {
     const bx = 300, by = 152, c = Math.cos(a), sn = Math.sin(a), deg = a * 180 / Math.PI;
     const at = d => `${(bx + d * c).toFixed(1)},${(by + d * sn).toFixed(1)}`;
-    fan += `<path d="M${at(0)} L${at(L)}" stroke="#bfa96a" stroke-width="2.2"/>`;
-    fan += `<ellipse transform="translate(${at(L * .62)}) rotate(${deg.toFixed(0)})" rx="${(L * .38).toFixed(0)}" ry="9" fill="#3d8c4a" opacity=".45"/>`;
-    fan += `<g transform="translate(${at(L - 26)}) rotate(${deg.toFixed(0)})"><ellipse rx="34" ry="17" fill="#2f7d55"/><ellipse rx="34" ry="17" fill="none" stroke="#b9c94a" stroke-width="1.5" stroke-dasharray="1 3" opacity=".8"/><ellipse cx="4" rx="16" ry="12" fill="#c9a227"/><ellipse cx="4" rx="12.5" ry="9.5" fill="#1f9a7a"/><ellipse cx="5" rx="9" ry="7" fill="#2a5cc8"/><ellipse cx="6" rx="5" ry="4.2" fill="#0b1a4a"/></g>`;
+    fan += `<path d="M${at(0)} L${at(L)}" stroke="#8a5f14" stroke-width="3"/>`;
+    fan += `<ellipse transform="translate(${at(L * .62)}) rotate(${deg.toFixed(0)})" rx="${(L * .38).toFixed(0)}" ry="8" fill="url(#br)" stroke="#6b4510" stroke-width="1"/>`;
+    fan += `<g transform="translate(${at(L - 26)}) rotate(${deg.toFixed(0)})"><ellipse rx="34" ry="17" fill="url(#br)" stroke="#6b4510" stroke-width="1.4"/><ellipse rx="29" ry="13" fill="none" stroke="#6b4510" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/><ellipse cx="4" rx="15" ry="11" fill="#e8c069" stroke="#6b4510" stroke-width="1.2"/><ellipse cx="5" rx="10" ry="7.5" fill="#b8862a" stroke="#6b4510" stroke-width="1"/><ellipse cx="6" rx="5" ry="4" fill="#5c3a0c"/><ellipse cx="2" cy="-4" rx="4" ry="2" fill="#fff3c4" opacity=".7"/></g>`;
   });
   // a touch of the photo's arrangement at the fan's foot: green leaves, white lilies, marigolds
   for (const [x, rot] of [[256, -50], [344, 50]]) fan += `<g transform="translate(${x},150) rotate(${rot})"><path d="M0,10 C-14,-6 -10,-34 0,-44 C10,-34 14,-6 0,10Z" fill="#2e7d32" stroke="#14451a"/></g><g transform="translate(${x + (rot < 0 ? 10 : -10)},138) rotate(${rot})"><ellipse rx="10" ry="22" fill="#fbfbf4" stroke="#d9dccb"/><path d="M0,10 L0,-10" stroke="#e8d27a" stroke-width="4" stroke-linecap="round"/></g>`;
