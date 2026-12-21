@@ -8,7 +8,7 @@ const MAX_GUESTS = 2000;
 
 let S = fresh();
 function fresh() {
-  return {v: Date.now(), title: 'Annual Conference 2026', sub: 'Inauguration · Lighting of the lamp', n: 5, together: true,
+  return {v: Date.now(), title: 'Next Gen Learning Ecosystems', sub: '25 – 26 February 2027', n: 5, together: true,
     lit: [], call: null, all: null, cdEnd: 0, hostHeld: false,
     music: {kind: null, on: false, at: 0, duck: false, songId: null}};
 }

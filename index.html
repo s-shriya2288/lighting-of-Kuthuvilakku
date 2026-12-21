@@ -27,7 +27,7 @@ header{padding:60px clamp(16px,3vw,32px) 28px;text-align:center;position:relativ
 h1{font:400 clamp(28px,4.4vw,50px)/1.05 Marcellus,Georgia,serif;margin:0}
 #sub{margin:6px 0 0;color:var(--mute);font-size:17px}
 #stage{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
-.plq{font:400 78px Marcellus,serif;fill:#3a3328;text-anchor:middle;letter-spacing:14px}.bt{font:400 70px Marcellus,serif;fill:#fff;text-anchor:middle}.bs{font:600 40px Hind,sans-serif;fill:#ffd36b;text-anchor:middle}.snum{font-family:Hind,sans-serif;font-weight:600;fill:#e8eefc;text-anchor:middle}
+.plq{font:400 78px Marcellus,serif;fill:#3a3328;text-anchor:middle;letter-spacing:14px}.bt{font:600 88px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle}.bs{font:italic 600 44px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle}.bk{font:600 60px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle;letter-spacing:3px}.bon{font:italic 600 38px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle}.borg{font:600 34px Hind,sans-serif;fill:#1f4a9c;text-anchor:middle;letter-spacing:1px}.bp{font:600 24px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle}.snum{font-family:Hind,sans-serif;font-weight:600;fill:#e8eefc;text-anchor:middle}
 .pname{font:600 30px Hind,sans-serif;fill:#ffd36b;text-anchor:middle;paint-order:stroke;stroke:#1a0a06;stroke-width:6px}
 .pfl{opacity:0;transition:opacity 1.2s}#aud.fin .pfl{opacity:1}
 #bar{grid-row:3;background:linear-gradient(rgba(12,8,14,0),rgba(12,8,14,.85) 40%);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px 16px max(16px,env(safe-area-inset-bottom));min-height:72px;position:relative;z-index:2}
@@ -298,29 +298,46 @@ function post(t, d) {
   const mum = (x, y, R) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="${R}" fill="#f7d84c"/><circle r="${R}" fill="none" stroke="#e8b923" stroke-width="${(R * .35).toFixed(1)}" stroke-dasharray="2 3"/><circle r="${(R * .4).toFixed(1)}" fill="#e8b923"/></g>`;
   const jas = (x, y, deg, L) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(L * .28).toFixed(1)}" ry="${L}" fill="#fbf7ee" stroke="#d8cdb8" stroke-width=".6" transform="rotate(${deg.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
   const reds = ['#c8174a', '#e0306a', '#b0103c'];
-  // base flower ring: jasmine petals all round, roses and mums inside
+  // decoration after the reference photo: leaf star on the floor, brass plate of flowers, leaf rings with marigolds
+  const leafRing = (cx, cy, R, ry) => {
+    let o = '';
+    for (let k = 0; k < 9; k++) {
+      const t = 2 * Math.PI * k / 9 + .2, c = Math.cos(t), sn = Math.sin(t);
+      if (sn < 0 && Math.abs(c) < .4) continue;
+      const x = cx + R * c, y = cy + ry * sn, a = t * 180 / Math.PI, back = sn < 0;
+      o += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(0)}) scale(${(R / 70).toFixed(2)})" opacity="${back ? .85 : 1}"><path d="M-14,0 C4,-24 40,-26 48,-6 C53,8 32,20 12,12 C2,8 -8,5 -14,0Z" fill="${back ? '#225c26' : '#2e7d32'}" stroke="#14451a" stroke-width="2"/><path d="M-6,0 C12,-12 32,-14 44,-5" stroke="#8fd18f" stroke-width="2" fill="none" opacity=".6"/></g>`;
+    }
+    for (let k = 0; k < 5; k++) { const t = Math.PI * (.1 + .8 * k / 4); o += mum(cx + R * .7 * Math.cos(t), cy - 11 + ry * .7 * Math.sin(t), R * .16); }
+    o += rose(cx, cy + ry * .9, R * .2, '#c8102e');
+    return o;
+  };
   let fb = '', ff = '';
-  for (let k = 0; k < 64; k++) { const t = 2 * Math.PI * k / 64, x = 300 + 178 * Math.cos(t), y = 626 + 34 * Math.sin(t); (Math.sin(t) < 0 ? (fb += jas(x, y, t * 180 / Math.PI + 90, 18)) : (ff += jas(x, y, t * 180 / Math.PI + 90, 18))); }
-  for (let k = 0; k < 10; k++) { const t = 2 * Math.PI * k / 10 + .3, x = 300 + 118 * Math.cos(t), y = 624 + 22 * Math.sin(t), f = k % 2 ? mum(x, y, 20) : rose(x, y, 24, reds[k % 3]); (Math.sin(t) < 0 ? (fb += f) : (ff += f)); }
+  // star of big leaves lying on the floor (drawn flat, squashed for perspective)
+  let star = '';
+  for (let k = 0; k < 8; k++) { const a = k * 45 + 22.5; star += `<g transform="rotate(${a})"><path d="M50,0 C110,-58 250,-56 310,0 C250,56 110,58 50,0Z" fill="#1f4d23" stroke="#0e2b12" stroke-width="3"/><path d="M55,0 L300,0" stroke="#3f7d43" stroke-width="3"/></g>`; }
+  fb += `<g transform="translate(300,634) scale(1,.26)">${star}</g>`;
+  for (let k = 0; k < 8; k++) { const a = (k * 45 + 22.5) * Math.PI / 180, x = 300 + 225 * Math.cos(a), y = 634 + 225 * .26 * Math.sin(a), f = mum(x, y - 4, 16); (Math.sin(a) < 0 ? (fb += f) : (ff += f)); }
+  // brass plate with roses and marigolds round the foot
+  fb += `<ellipse cx="300" cy="614" rx="104" ry="24" fill="url(#br)" stroke="#6b4510" stroke-width="2"/><ellipse cx="300" cy="612" rx="90" ry="18" fill="#8a5a14"/>`;
+  for (let k = 0; k < 12; k++) { const t = 2 * Math.PI * k / 12 + .2, x = 300 + 76 * Math.cos(t), y = 610 + 14 * Math.sin(t), f = k % 2 ? mum(x, y, 15) : rose(x, y, 15, reds[k % 3]); (Math.sin(t) < 0 ? (fb += f) : (ff += f)); }
   $('fring').innerHTML = fb; $('ffront').innerHTML = ff;
-  // marigold + rose ring on the stem
-  let m = '';
-  for (let k = 0; k < 7; k++) { const t = Math.PI * (.08 + .84 * k / 6), x = 300 + 50 * Math.cos(t), y = 446 + 12 * Math.sin(t); m += k % 2 ? rose(x, y, 13, reds[k % 3]) : mum(x, y, 12); }
-  $('mring').innerHTML = m;
-  // hanging jasmine strands
-  let st = '';
-  for (const x of [244, 268, 332, 356]) { for (let y = 306; y < 432; y += 13) { st += jas(x - 3, y, 20, 8) + jas(x + 3, y, -20, 8); } st += rose(x, 438, 8, '#c8174a'); }
-  $('strands').innerHTML = st;
-  // roses under the bowl with a jasmine frill
-  let rr = '';
-  for (let k = 0; k < 23; k++) { const t = Math.PI * (.02 + .96 * k / 22), x = 300 + 120 * Math.cos(t), y = 300 + 14 * Math.sin(t); rr += jas(x, y + 6, 0, 10); }
-  for (let k = 0; k < 6; k++) { const t = Math.PI * (.06 + .88 * k / 5), x = 300 + 112 * Math.cos(t), y = 286 + 12 * Math.sin(t); rr += rose(x, y, 24, reds[k % 3]); }
-  $('rroses').innerHTML = rr;
-  // jasmine fan behind the peacock, with red accents
+  $('rroses').innerHTML = leafRing(300, 330, 66, 14);
+  $('mring').innerHTML = leafRing(300, 450, 52, 11);
+  $('strands').innerHTML = leafRing(300, 532, 56, 12);
+  // peacock-feather fan behind the brass peacock
   let fan = '';
-  for (let k = 0; k <= 30; k++) { const a = Math.PI * (1.08 + .84 * k / 30), L = 30; const x = 300 + 78 * Math.cos(a), y = 108 + 78 * Math.sin(a); fan += jas(x, y, a * 180 / Math.PI + 90, L); }
-  for (let k = 0; k <= 22; k++) { const a = Math.PI * (1.12 + .76 * k / 22); const x = 300 + 46 * Math.cos(a), y = 110 + 46 * Math.sin(a); fan += jas(x, y, a * 180 / Math.PI + 90, 18); }
-  for (let k = 0; k < 9; k++) { const a = Math.PI * (1.15 + .7 * k / 8); fan += `<circle cx="${(300 + 26 * Math.cos(a)).toFixed(1)}" cy="${(114 + 26 * Math.sin(a)).toFixed(1)}" r="6" fill="#d21f3c"/>`; }
+  const fs = [];
+  for (let k = 0; k < 13; k++) { const a = (-168 + k * 13) * Math.PI / 180, L = k % 2 ? 128 : 152; fs.push({a, L}); }
+  fs.sort((p, q) => q.L - p.L).forEach(({a, L}) => {
+    const bx = 300, by = 152, c = Math.cos(a), sn = Math.sin(a), deg = a * 180 / Math.PI;
+    const at = d => `${(bx + d * c).toFixed(1)},${(by + d * sn).toFixed(1)}`;
+    fan += `<path d="M${at(0)} L${at(L)}" stroke="#bfa96a" stroke-width="2.2"/>`;
+    fan += `<ellipse transform="translate(${at(L * .62)}) rotate(${deg.toFixed(0)})" rx="${(L * .38).toFixed(0)}" ry="9" fill="#3d8c4a" opacity=".45"/>`;
+    fan += `<g transform="translate(${at(L - 26)}) rotate(${deg.toFixed(0)})"><ellipse rx="34" ry="17" fill="#2f7d55"/><ellipse rx="34" ry="17" fill="none" stroke="#b9c94a" stroke-width="1.5" stroke-dasharray="1 3" opacity=".8"/><ellipse cx="4" rx="16" ry="12" fill="#c9a227"/><ellipse cx="4" rx="12.5" ry="9.5" fill="#1f9a7a"/><ellipse cx="5" rx="9" ry="7" fill="#2a5cc8"/><ellipse cx="6" rx="5" ry="4.2" fill="#0b1a4a"/></g>`;
+  });
+  // a touch of the photo's arrangement at the fan's foot: green leaves, white lilies, marigolds
+  for (const [x, rot] of [[256, -50], [344, 50]]) fan += `<g transform="translate(${x},150) rotate(${rot})"><path d="M0,10 C-14,-6 -10,-34 0,-44 C10,-34 14,-6 0,10Z" fill="#2e7d32" stroke="#14451a"/></g><g transform="translate(${x + (rot < 0 ? 10 : -10)},138) rotate(${rot})"><ellipse rx="10" ry="22" fill="#fbfbf4" stroke="#d9dccb"/><path d="M0,10 L0,-10" stroke="#e8d27a" stroke-width="4" stroke-linecap="round"/></g>`;
+  fan += mum(276, 140, 10) + mum(324, 140, 10);
   $('fan').innerHTML = fan;
 }
 
@@ -351,12 +368,12 @@ function buildHall() {
   h += R(-1600, -1290, 3800, 170, '#b5aa94') + `<text x="300" y="-1180" class="plq">WELCOME</text>`;
   // stage opening: curtain, valance, backdrop banner
   h += R(-1600, -1120, 3800, 1620, 'url(#hcurt)') + R(-1600, -1120, 3800, 120, '#0b1230');
-  h += R(-760, -470, 2120, 800, '#f3f2ee', 'rx="4"');
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) {
-    const x = -700 + c * 230, y = -440 + r * 190; if (x > -120 && x < 640 && y < -60) continue;
-    h += `<g opacity=".55"><rect x="${x + 40}" y="${y + 30}" width="150" height="110" rx="6" fill="none" stroke="#c9cfdf" stroke-width="4"/><path d="M${x + 115},${y + 55} v40 M${x + 85},${y + 100} h60" stroke="#c9a04a" stroke-width="6" stroke-linecap="round"/><circle cx="${x + 115}" cy="${y + 50}" r="7" fill="#e8a020"/></g>`;
-  }
-  h += R(-100, -440, 800, 330, '#1b2a5e', 'rx="8"') + `<text id="btitle" x="300" y="-300" class="bt"></text><text id="bsub" x="300" y="-215" class="bs"></text>`;
+  h += R(-760, -470, 2120, 800, '#ffffff', 'rx="4"');
+  h += `<path d="M-760,-470 L-430,-470 L-580,330 L-760,330Z" fill="#2f6e9e"/><path d="M-430,-470 L-340,-470 L-490,330 L-580,330Z" fill="#a9bccd"/><path d="M-340,-470 L-310,-470 L-460,330 L-490,330Z" fill="#dce5ee"/>`;
+  h += `<path d="M1360,-470 L1120,-470 L1240,330 L1360,330Z" fill="#2f6e9e"/><path d="M1120,-470 L1050,-470 L1170,330 L1240,330Z" fill="#a9bccd"/>`;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) h += `<circle cx="${-270 + c * 34}" cy="${-436 + r * 30}" r="4" fill="#1d2b4f"/>`;
+  h += `<text x="300" y="-376" class="bk">INTERNATIONAL VIRTUAL CONFERENCE</text><text x="300" y="-326" class="bon">on</text><text id="btitle" x="300" y="-240" class="bt"></text><text id="bsub" x="300" y="-176" class="bs"></text><text x="300" y="-110" class="borg">SRM INSTITUTE OF SCIENCE &amp; TECHNOLOGY  |  SRM ONLINE EDUCATION · KTR – CHENNAI</text>`;
+  h += R(-760, 232, 2120, 98, '#bcd6ec') + `<text x="300" y="270" class="bp">In collaboration with Lincoln University College, Malaysia · Lincoln Institute of Higher Education, Australia · University of Technology and Applied Sciences, Shinas, Oman</text><text x="300" y="306" class="bp">Ho Chi Minh City University of Economics and Finance, Vietnam · Tata Communications · Logistics Sector Skill Council · Madras Management Association</text>`;
   // stage floor in perspective with boards
   const hw = y => 2000 * depth(y) / depth(SF);
   h += `<path d="M${300 - hw(SB)},${SB} L${300 + hw(SB)},${SB} L${300 + hw(SF)},${SF} L${300 - hw(SF)},${SF}Z" fill="url(#hfloor)"/>`;
@@ -424,7 +441,7 @@ function personSVG(st, skin) {
 }
 const chairSVG = `<path d="M-96,-150 L-96,-470 C-96,-500 96,-500 96,-470 L96,-150Z" fill="#ece6da"/><path d="M-96,-470 C-96,-500 96,-500 96,-470" stroke="#d6a640" stroke-width="8" fill="none"/><rect x="-118" y="-260" width="30" height="130" rx="10" fill="#e4ddd0"/><rect x="88" y="-260" width="30" height="130" rx="10" fill="#e4ddd0"/><rect x="-78" y="-168" width="156" height="36" rx="8" fill="#f6f2ea"/><path d="M-78,-136 L78,-136 L84,0 L-84,0Z" fill="#ddd6c8"/><path d="M-40,-136 L-44,0 M0,-136 L0,0 M40,-136 L44,0" stroke="#000" stroke-opacity=".06" stroke-width="5"/>`;
 const SPOT = {x: 0, y: 660}, PATHY = 525, CHAIRY = 500;
-let figs = [], figN = -1;
+let figs = [], figN = -1, attendant = null;
 const vipCount = () => Math.max(1, S.together && S.n > 1 ? S.n - 1 : S.n);
 function chairX(i, n) {
   // fill inner seats first, alternating left and right of the lamp
@@ -445,6 +462,14 @@ function buildPeople() {
       home: {x: chairX(i, n), y: CHAIRY}, x: chairX(i, n), y: CHAIRY, sit: 1, walk: 0, ph: 0, arm: 0, taper: 0, bow: 0, state: 'seat', chain: Promise.resolve(), name: '', gen: 0};
     figs.push(f); pose(f);
   }
+  // an attendant who stands by the lamp and watches it
+  const ag = document.createElementNS(NS, 'g'); ag.setAttribute('class', 'pp');
+  ag.innerHTML = personSVG({k: 'saree', c: '#f1e6cc', b: '#c8942e', bl: '#b0103c', hair: '#16100c'}, '#b57b52');
+  $('pfront').appendChild(ag);
+  const qa = s => ag.querySelector(s);
+  attendant = {i: 50, el: ag, up: qa('.up'), legs: qa('.legs'), lL: null, lR: null, skirt: qa('.skirt'), aL: qa('.aL'), aR: qa('.aR'), fL: qa('.fL'), fR: qa('.fR'), face: qa('.face'), lap: qa('.lap'), hem: null, thL: null, thR: null, ftL: qa('.ftL'), ftR: qa('.ftR'), taperEl: qa('.taper'), tfl: qa('.tfl'), label: qa('.pname'),
+    dir: 0, lookS: -.6, nam: .92, home: {x: 575, y: 690}, x: 575, y: 690, sit: 0, walk: 0, ph: 0, arm: 0, taper: 0, bow: 0, state: 'attend', name: '', gen: 0};
+  pose(attendant);
 }
 function reachAngle(f) {
   // upper-arm angle (forearm straight) that puts the taper tip on the front wick
@@ -460,7 +485,8 @@ function pose(f, now) {
   const breathe = Math.sin(now / 700 + f.i * 1.7) * 1.8;
   // where the head looks: direction of travel, the lamp, or whoever is walking
   let look = f.dir || 0;
-  if (!wk && f.state === 'seat') look = actFig && actFig !== f && actFig.state !== 'seat' ? Math.max(-1, Math.min(1, (actFig.x - f.x) / 450)) : Math.sin(now / 2600 + f.i * 2.1) * .45;
+  if (f.state === 'attend') look = actFig && actFig.state !== 'seat' && actFig.state !== 'lamp' ? Math.max(-1, Math.min(1, (actFig.x - f.x) / 450)) : -.65 + Math.sin(now / 3100) * .12;
+  else if (!wk && f.state === 'seat') look = actFig && actFig !== f && actFig.state !== 'seat' ? Math.max(-1, Math.min(1, (actFig.x - f.x) / 450)) : Math.sin(now / 2600 + f.i * 2.1) * .45;
   f.lookS += (look - f.lookS) * .06;
   const turn = wk ? Math.min(1, Math.abs(f.dir)) : 0;
   f.el.setAttribute('transform', `translate(${f.x.toFixed(1)},${f.y.toFixed(1)}) scale(${(s * (1 - .1 * turn)).toFixed(3)},${s.toFixed(3)})`);
@@ -578,7 +604,7 @@ function frame(now) {
     const p = wickPosAt(S.all.wick, S.n, Math.PI / 2 - 2 * Math.PI * S.all.wick / S.n);
     [...og.children].forEach((el, k) => { if (reduce) return; const ang = ((now - orbT0) / 1000) * 360 / (5 + k % 4) + k * 47; el.setAttribute('transform', `rotate(${(ang % 360).toFixed(1)},${p.x.toFixed(1)},${(p.y - 20).toFixed(1)})`); });
   }
-  if (!reduce) figs.forEach(f => pose(f, now));
+  if (!reduce) { figs.forEach(f => pose(f, now)); if (attendant) pose(attendant, now); }
   requestAnimationFrame(frame);
 }
 
