@@ -9,7 +9,7 @@ const MAX_GUESTS = 2000;
 let S = fresh();
 function fresh() {
   return {v: Date.now(), title: 'Next Gen Learning Ecosystems', sub: '25 – 26 February 2027', n: 5, together: true,
-    lit: [], call: null, all: null, cdEnd: 0, hostHeld: false,
+    lit: [], call: null, all: null, cdEnd: 0, hostHeld: false, ended: false,
     music: {kind: null, on: false, at: 0, duck: false, songId: null}};
 }
 const guests = new Map();   // id -> {name, x, y, held, conns, seen}
@@ -42,7 +42,7 @@ function checkKey(req, key) {
 setInterval(() => { const now = Date.now(); for (const [ip, f] of fails) if (f.until && f.until < now) fails.delete(ip); }, 60000);
 
 function pub() {
-  return {v: S.v, title: S.title, sub: S.sub, n: S.n, together: S.together, lit: S.lit, call: S.call, all: S.all,
+  return {v: S.v, title: S.title, sub: S.sub, n: S.n, together: S.together, lit: S.lit, call: S.call, all: S.all, ended: S.ended,
     cdLeft: S.cdEnd ? Math.max(0, S.cdEnd - Date.now()) : 0, hostHeld: S.hostHeld, holders: holders(),
     online: [...guests.values()].filter(g => g.conns > 0).length, music: S.music, now: Date.now()};
 }
@@ -119,7 +119,7 @@ function act(b, isHost) {
       break;
     }
     case 'call': {
-      const w = nextFree(); if (w === -1 || S.all) break;
+      const w = nextFree(); if (w === -1 || S.all || S.ended) break;
       const tgt = b.gid === 'host' ? {name: b.name} : guests.get(b.gid);
       if (!tgt) break;
       S.call = {id: rid(), gid: b.gid === 'host' ? 'host' : b.gid, name: clean(b.gid === 'host' ? b.name : tgt.name, 60) || 'Guest', wick: w};
@@ -137,7 +137,7 @@ function act(b, isHost) {
       lightWick(num(b.wick, 0, 8), S.call ? S.call.name : (clean(b.name, 60) || 'Host'));
       return {ok: true};
     }
-    case 'openall': if (lastW() !== -1 && !S.lit[lastW()]) { S.call = null; endAll(); for (const g of guests.values()) g.x = g.y = null; host.x = host.y = null; S.all = {id: rid(), wick: lastW()}; } break;
+    case 'openall': if (!S.ended && lastW() !== -1 && !S.lit[lastW()]) { S.call = null; endAll(); for (const g of guests.values()) g.x = g.y = null; host.x = host.y = null; S.all = {id: rid(), wick: lastW()}; } break;
     case 'hosthold': if (S.all && !S.cdEnd) S.hostHeld = true; break;
     case 'cancelall': endAll(); break;
     case 'go': {
@@ -150,7 +150,9 @@ function act(b, isHost) {
       }, 3500);
       break;
     }
-    case 'reset': endAll(); S.lit = []; S.call = null; break;
+    case 'reset': endAll(); S.lit = []; S.call = null; S.ended = false; break;
+    case 'end': endAll(); S.call = null; S.ended = true; S.music.on = false; break;
+    case 'reopen': S.ended = false; break;
     case 'music': {
       const m = S.music;
       if (b.kind === 'song' || b.kind === 'drone') {
