@@ -28,6 +28,11 @@ h1{font:400 clamp(28px,4.4vw,50px)/1.05 Marcellus,Georgia,serif;margin:0}
 #sub{margin:6px 0 0;color:var(--mute);font-size:17px}
 #stage{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
 .plq{font:400 66px Marcellus,serif;fill:#2c1a10;text-anchor:middle;letter-spacing:3px}.bt{font:600 88px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle}.bs{font:italic 600 44px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle}.bk{font:600 60px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle;letter-spacing:3px}.bon{font:italic 600 38px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle}.borg{font:600 34px Hind,sans-serif;fill:#1f4a9c;text-anchor:middle;letter-spacing:1px}.bp{font:600 26px Hind,sans-serif;fill:#1d2b4f;text-anchor:middle}.snum{font-family:Hind,sans-serif;font-weight:600;fill:#e8eefc;text-anchor:middle}
+/* finale line: on the curtain above the banner; on tall screens, on the ceiling */
+#stagewrap #done{top:9.6%;bottom:auto;inset-inline:0;height:auto;padding:0;display:flex;justify-content:center}
+#stagewrap #done div{display:flex;align-items:baseline;gap:14px;padding:3px 20px;border-radius:8px}#stagewrap #done h3{font-size:clamp(18px,3.6vh,32px);line-height:1.15;margin:0;white-space:nowrap}#stagewrap #done p{font-size:clamp(13px,2.1vh,18px);line-height:1.15;margin:0}
+@media(max-aspect-ratio:1/1){#stagewrap #done{top:64px}#stagewrap #done{top:58px}#stagewrap #done div{display:block;padding:3px 14px 5px;max-width:94%}#stagewrap #done h3{font-size:20px}#stagewrap #done p{font-size:clamp(11px,3.4vw,18px)}}
+.nplate{font-family:Hind,sans-serif;font-weight:600;fill:#ffe3a0;text-anchor:middle}
 .grip rect,.grip path{stroke:#000;stroke-opacity:.25;stroke-width:1.2}
 .pname{font:600 30px Hind,sans-serif;fill:#ffd36b;text-anchor:middle;paint-order:stroke;stroke:#1a0a06;stroke-width:6px}
 .pfl{opacity:0;transition:opacity 1.2s}#aud.fin .pfl{opacity:1}
@@ -52,6 +57,7 @@ li button{min-height:40px;padding:0 12px;font-size:14px;flex:none}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7ddc6a;margin-right:6px}
 .dot.off{background:#6a4a44}
 .note{font-size:14px;color:var(--mute);margin:6px 0 0}
+#cast{list-style:none;margin:0;padding:0}#cast li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 10px;padding:12px 0;align-items:start}#cast svg{width:64px;height:84px;border-radius:8px;background:#e9e2d4;display:block}#cast .f{display:grid;gap:6px}#cast .f button{width:100%}
 .empty{color:var(--mute);font-size:14px;padding:8px 0}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px;margin:8px 0 0}.chk input{width:22px;min-height:22px}
 #joinurl{font-size:15px;overflow-wrap:anywhere;color:var(--gold)}
@@ -169,6 +175,7 @@ h1[contenteditable=true]:hover,#sub[contenteditable=true]:hover,h1[contenteditab
       </defs>
       <g id="hall" transform="translate(-400,0)"></g>
       <g id="chairs"></g>
+      <g id="plates"></g>
       <g id="podium" transform="translate(-400,0)"></g>
       <g id="pback"></g>
       <circle id="aura" cx="300" cy="88" r="340" fill="url(#glow)" opacity="0" style="transition:opacity 1.5s"/>
@@ -208,14 +215,18 @@ h1[contenteditable=true]:hover,#sub[contenteditable=true]:hover,h1[contenteditab
     <div id="qr"></div>
     <div class="row" style="margin-top:10px"><button id="copy" type="button">Copy link</button></div>
 
+    <h2>Guests on stage</h2>
+    <p class="note">Type each guest's name and pick a character. Choose who drags the lamp: the guest on their own phone, or you. Guest 1 sits nearest the lamp.</p>
+    <div id="callnow"></div>
+    <ol id="cast"></ol>
+
     <h2>Event</h2>
     <label for="ti">Title</label><input id="ti" maxlength="80">
     <label for="su">Line under the title</label><input id="su" maxlength="100">
     <label for="nw">Number of wicks</label><select id="nw"></select>
     <label class="chk"><input type="checkbox" id="tog"> Last wick lit by everyone together</label>
 
-    <h2>Call a VIP to light</h2>
-    <div id="callnow"></div>
+    <h2>Everyone who joined</h2>
     <ul id="roster"></ul>
 
     <h2>Everyone together</h2>
@@ -223,10 +234,10 @@ h1[contenteditable=true]:hover,#sub[contenteditable=true]:hover,h1[contenteditab
     <h2>Close the ceremony</h2>
     <button id="endc" type="button">End ceremony</button><p class="note" id="endnote"></p>
 
-    <h2>Not on their phone?</h2>
+    <h2>Someone else, not on stage</h2>
     <div class="row"><input id="mn" placeholder="Name, e.g. Dr. Meera Nair" maxlength="60" aria-label="Guest name"><button id="ma" type="button">Add</button></div>
     <ul id="manual"></ul>
-    <p class="note">"Light for them" opens the lamp on your screen. Rub and flick it for them while they watch.</p>
+    <p class="note">They walk in from the side, and you drag the lamp for them on your screen.</p>
 
     <h2>Music</h2>
     <div class="music">
@@ -442,42 +453,97 @@ function buildHall() {
 }
 
 /* people on stage */
-const SKIN = ['#c68a5e', '#a8714a', '#8a5a3a', '#d9a47a', '#b57b52', '#9a6542'];
-const STY = [
-  {k: 'bandh', c: '#f3ead6', hair: '#2a2420', sash: '#8a1c2c'},
-  {k: 'saree', c: '#7a1030', b: '#e8b04a', bl: '#5c0c24', hair: '#1a1210'},
-  {k: 'suit', c: '#1f2a44', hair: '#9a948c'},
-  {k: 'saree', c: '#0f5c4a', b: '#f0c35a', bl: '#0a4336', hair: '#14100e'}];
+// characters the host can give to a guest on stage
+const LOOKS = {
+  chief: {label: 'Navy suit, moustache', k: 'suit', c: '#1b2c63', tr: '#16244f', shirt: '#a9c8f6', tie: '#17224a', dots: 1, sq: '#a9c8f6', hair: '#0e0c0d', skin: '#b9784a', head: 'chief'},
+  curie: {label: 'Marie Curie', k: 'gown', c: '#23222a', b: '#3a3944', bl: '#23222a', hair: '#7a6a5c', skin: '#eac6ab', head: 'curie'},
+  raman: {label: 'C. V. Raman', k: 'suit', c: '#3b3a40', tr: '#2d2c31', shirt: '#f4f4f0', tie: '#5a2430', hair: '#2a2522', skin: '#9a6440', head: 'raman'},
+  chawla: {label: 'Kalpana Chawla', k: 'saree', c: '#1d5c8c', b: '#f0c35a', bl: '#133f63', hair: '#1a1210', skin: '#c08a60', head: 'chawla'},
+  bandh: {label: 'Man, cream bandhgala', k: 'bandh', c: '#f3ead6', hair: '#2a2420', sash: '#8a1c2c', skin: '#a8714a', head: 'man'},
+  suit: {label: 'Man, grey hair, suit', k: 'suit', c: '#1f2a44', hair: '#9a948c', skin: '#b57b52', head: 'man'},
+  maroon: {label: 'Woman, maroon saree', k: 'saree', c: '#7a1030', b: '#e8b04a', bl: '#5c0c24', hair: '#1a1210', skin: '#b57b52', head: 'woman'},
+  green: {label: 'Woman, green saree', k: 'saree', c: '#0f5c4a', b: '#f0c35a', bl: '#0a4336', hair: '#14100e', skin: '#c68a5e', head: 'woman'}};
+const lookOf = k => LOOKS[k] || LOOKS.bandh;
+function headSVG(st) {
+  const h = st.hair, sk = st.skin, H = st.head;
+  const ears = `<ellipse cx="-30" cy="-538" rx="6" ry="9" fill="${sk}"/><ellipse cx="30" cy="-538" rx="6" ry="9" fill="${sk}"/><path d="M-32,-543 q-3,5 1,9 M32,-543 q3,5 -1,9" stroke="#000" stroke-opacity=".25" stroke-width="1.5" fill="none"/>`;
+  const eyes = (iris = '#2a1710') => [-11, 11].map(x => `<ellipse cx="${x}" cy="-543" rx="5.6" ry="3.3" fill="#fff"/><circle cx="${x}" cy="-543" r="2.9" fill="${iris}"/><circle cx="${x + 1}" cy="-544" r=".8" fill="#fff"/><path d="M${x - 6},-543.5 q6,-5.5 12,0" stroke="#1a0f0a" stroke-width="1.5" fill="none"/>`).join('');
+  const brows = (w, c = h) => `<path d="M-19,-551 Q-12,-556 -5,-551.5 M19,-551 Q12,-556 5,-551.5" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  const nose = `<path d="M-2,-543 Q-3,-533 -6,-529 Q0,-525 6,-529" stroke="#000" stroke-opacity=".3" stroke-width="1.6" fill="none"/>`;
+  const mouth = (c, smile) => `<path d="M-8,-518 Q0,${smile ? -510 : -515} 8,-518 Q0,-521 -8,-518Z" fill="${c}"/>`;
+  const jaw = wide => wide ? `<path d="M-30,-552 C-31,-530 -28,-516 -19,-508 C-9,-500 9,-500 19,-508 C28,-516 31,-530 30,-552 C28,-580 -28,-580 -30,-552Z" fill="${sk}"/>` : `<path d="M-28,-550 C-29,-528 -22,-513 -12,-505 C-5,-501 5,-501 12,-505 C22,-513 29,-528 28,-550 C26,-580 -26,-580 -28,-550Z" fill="${sk}"/>`;
+  let back = '', front = '', face = '';
+  if (H === 'chief') {
+    front = ears + jaw(true) + `<path d="M-30,-536 C-37,-552 -37,-572 -26,-582 C-14,-593 12,-595 24,-585 C36,-577 37,-554 30,-536 C29,-546 27,-556 22,-564 C8,-560 -10,-563 -21,-557 C-27,-552 -29,-545 -30,-536Z" fill="${h}"/><path d="M20,-566 C8,-576 -10,-576 -27,-566 M15,-569 C2,-583 -14,-583 -24,-576 M21,-568 C25,-576 24,-582 19,-586" stroke="#4a4648" stroke-width="1.3" fill="none" opacity=".8"/>`;
+    face = brows(4) + eyes() + nose + mouth('#8a4a3e') + `<path d="M0,-526 C-7,-529 -15,-525 -19,-516 C-20,-512 -17,-510 -14,-513 C-9,-519 -4,-519 0,-519 C4,-519 9,-519 14,-513 C17,-510 20,-512 19,-516 C15,-525 7,-529 0,-526Z" fill="#17110f"/>`;
+  } else if (H === 'curie') {
+    back = `<path d="M-37,-536 C-46,-560 -36,-592 0,-594 C36,-592 46,-560 37,-536 C34,-524 -34,-524 -37,-536Z" fill="${h}"/><ellipse cx="2" cy="-594" rx="18" ry="12" fill="${h}"/><path d="M-12,-597 q12,-9 26,2 M-10,-591 q12,-7 24,1" stroke="#b3a596" stroke-width="1.5" fill="none"/>`;
+    front = jaw(false) + `<path d="M-30,-534 C-37,-556 -30,-582 0,-583 C30,-582 37,-556 30,-534 C28,-549 22,-560 8,-566 C0,-562 -20,-560 -30,-534Z" fill="${h}"/><path d="M6,-566 C16,-576 26,-568 32,-552 M4,-567 C-10,-578 -24,-568 -32,-552 M-34,-560 q-6,5 -3,12 M35,-560 q5,6 2,12" stroke="#b3a596" stroke-width="1.4" fill="none"/>`;
+    face = brows(2.2, '#6b5a4c') + eyes('#6a7f8c') + nose + mouth('#b06a5e') + `<path d="M-18,-534 q5,3 10,1 M18,-534 q-5,3 -10,1" stroke="#000" stroke-opacity=".16" stroke-width="1.3" fill="none"/>`;
+  } else if (H === 'raman') {
+    front = ears + jaw(false) + `<path d="M-29,-548 v12 M29,-548 v12" stroke="${h}" stroke-width="4"/><path d="M-36,-554 C-44,-588 -20,-606 4,-604 C32,-602 44,-582 36,-554 C20,-566 -18,-566 -36,-554Z" fill="#f1eadb" stroke="#cfc3a8" stroke-width="1.5"/><path d="M-36,-558 C-16,-582 12,-590 35,-588 M-38,-570 C-20,-590 0,-598 20,-600 M36,-558 C18,-574 -8,-582 -34,-584 M0,-563 C10,-574 26,-580 40,-576" stroke="#cbbd9e" stroke-width="2" fill="none"/>`;
+    face = brows(3, '#1a1412') + eyes() + nose + mouth('#7a4034', 1) + `<path d="M-15,-527 q-3,5 -2,9 M15,-527 q3,5 2,9" stroke="#000" stroke-opacity=".22" stroke-width="1.5" fill="none"/>`;
+  } else if (H === 'chawla') {
+    back = `<path d="M-34,-548 C-42,-520 -42,-504 -36,-494 C-24,-488 24,-488 36,-494 C42,-504 42,-520 34,-548Z" fill="${h}"/>`;
+    front = jaw(false) + `<path d="M-31,-518 C-44,-552 -36,-590 0,-591 C36,-590 44,-552 31,-518 C32,-544 24,-562 9,-571 C0,-562 -20,-558 -27,-544 C-30,-536 -30,-526 -31,-518Z" fill="${h}"/><path d="M8,-572 C-8,-572 -26,-562 -33,-540 M10,-573 C24,-568 32,-554 34,-540" stroke="#4a362c" stroke-width="1.5" fill="none"/>`;
+    face = brows(2.6) + eyes() + nose + `<path d="M-10,-520 Q0,-507 10,-520 Q0,-517 -10,-520Z" fill="#fff" stroke="#a04a44" stroke-width="2"/><circle cy="-557" r="2.6" fill="#c8102e"/>`;
+  } else {
+    const w = H === 'woman';
+    front = (w ? '' : ears) + jaw(!w) + (w ? `<path d="M-31,-532 C-38,-590 38,-590 31,-532 C27,-556 12,-566 0,-572 C-12,-566 -27,-556 -31,-532Z" fill="${h}"/><path d="M31,-562 C46,-540 44,-510 34,-492" stroke="#fbf7ee" stroke-width="8" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/>` : `<path d="M-31,-540 C-36,-592 36,-592 31,-540 C28,-554 24,-562 18,-566 C4,-562 -14,-564 -22,-560 C-28,-554 -30,-548 -31,-540Z" fill="${h}"/>`);
+    face = brows(w ? 2.4 : 3.4) + eyes() + nose + mouth(w ? '#a04a44' : '#8a4a3e', 1) + (w ? '<circle cy="-557" r="3.2" fill="#c8102e"/>' : '');
+  }
+  const z = 'transform="translate(0,-500) scale(1.24) translate(0,500)"';
+  return {back: `<g ${z}>${back}</g>`, front: `<g ${z}>${front}<g class="face">${face}</g></g>`};
+}
 const STUDENT = {k: 'student', c: '#24508f', b: '#f0e2c0', hair: '#16100c'};
 function personSVG(st, skin) {
-  const woman = st.k === 'saree';
+  const gown = st.k === 'gown', woman = st.k === 'saree' || gown;
   const legs = woman
     ? `<g class="legs"><ellipse class="ftL" cx="-16" cy="-6" rx="16" ry="8" fill="#3a2418"/><ellipse class="ftR" cx="16" cy="-6" rx="16" ry="8" fill="#3a2418"/><g class="skirt"><path d="M-46,-300 C-52,-200 -62,-80 -66,-12 L66,-12 C62,-80 52,-200 46,-300Z" fill="${st.c}"/><path d="M-66,-12 L66,-12 L63,-46 L-63,-46Z" fill="${st.b}"/><path d="M-18,-290 L-28,-48 M2,-292 L2,-48 M22,-290 L30,-48" stroke="#000" stroke-opacity=".16" stroke-width="4" fill="none"/></g><g class="lap" opacity="0"><ellipse cx="0" cy="-286" rx="70" ry="44" fill="${st.c}"/><path d="M-66,-300 C-30,-262 30,-262 66,-300" stroke="${st.b}" stroke-width="10" fill="none"/></g></g>`
-    : (() => { const tr = st.k === 'suit' ? '#171c28' : st.k === 'bandh' ? '#ebe3d0' : st.k === 'student' ? '#f0e2c0' : '#f4f1ea'; const leg = (sd, x0, fx) => `<g class="l${sd}"><g class="th"><rect x="${x0}" y="-298" width="34" height="160" rx="14" fill="${tr}"/></g><rect x="${x0}" y="-162" width="34" height="152" rx="14" fill="${tr}"/><ellipse cx="${fx}" cy="-8" rx="25" ry="10" fill="#1a120c"/></g>`;
+    : (() => { const tr = st.tr ? st.tr : st.k === 'suit' ? '#171c28' : st.k === 'bandh' ? '#ebe3d0' : st.k === 'student' ? '#f0e2c0' : '#f4f1ea'; const leg = (sd, x0, fx) => `<g class="l${sd}"><g class="th"><rect x="${x0}" y="-298" width="34" height="160" rx="14" fill="${tr}"/></g><rect x="${x0}" y="-162" width="34" height="152" rx="14" fill="${tr}"/><ellipse cx="${fx}" cy="-8" rx="25" ry="10" fill="#1a120c"/></g>`;
       return `<g class="legs">${leg('L', -38, -26)}${leg('R', 4, 26)}<g class="lap" opacity="0"><rect x="-54" y="-182" width="108" height="46" rx="20" fill="${tr}"/><ellipse cx="-23" cy="-152" rx="25" ry="20" fill="${tr}" stroke="#000" stroke-opacity=".18" stroke-width="3"/><ellipse cx="23" cy="-152" rx="25" ry="20" fill="${tr}" stroke="#000" stroke-opacity=".18" stroke-width="3"/></g></g>`; })();
   const sleeve = woman ? st.bl : st.c, cuff = woman || st.k === 'student' ? `<path d="M-14,88 h28" stroke="${st.b}" stroke-width="7"/>` : '';
   const arm = side => `<g class="a${side}"><rect x="-13" y="-8" width="26" height="134" rx="13" fill="${skin}"/><rect x="-15" y="-12" width="30" height="138" rx="14" fill="${sleeve}"/><g class="f${side}" transform="translate(0,118)"><rect x="-12" y="-12" width="24" height="128" rx="12" fill="${skin}"/><rect x="-14" y="-14" width="28" height="106" rx="13" fill="${sleeve}"/>${cuff}<circle cy="118" r="15" fill="${skin}"/></g></g>`;
   let torso;
-  if (st.k === 'suit') torso = `<path d="M-58,-478 C-62,-420 -56,-330 -52,-262 L52,-262 C56,-330 62,-420 58,-478 C30,-492 -30,-492 -58,-478Z" fill="${st.c}"/><path d="M-18,-486 L18,-486 L0,-392Z" fill="#f4f4f0"/><path d="M-5,-472 L5,-472 L8,-412 L0,-398 L-8,-412Z" fill="#8a1c2c"/><path d="M-18,-486 L-4,-380 M18,-486 L4,-380" stroke="#000" stroke-opacity=".35" stroke-width="3"/>`;
+  if (st.k === 'suit') torso = `<path d="M-58,-478 C-62,-420 -56,-330 -52,-262 L52,-262 C56,-330 62,-420 58,-478 C30,-492 -30,-492 -58,-478Z" fill="${st.c}"/><path d="M-19,-487 L19,-487 L0,-392Z" fill="${st.shirt || '#f4f4f0'}"/><path d="M-6,-478 L6,-478 L4,-468 L8,-412 L0,-398 L-8,-412 L-4,-468Z" fill="${st.tie || '#8a1c2c'}"/>${st.dots ? '<path d="M-2,-460 v42 M3,-455 v42" stroke="#e8d08a" stroke-width="1.8" stroke-dasharray="2 6"/>' : ''}<path d="M-19,-487 L0,-476 L-9,-464Z M19,-487 L0,-476 L9,-464Z" fill="${st.shirt || '#f4f4f0'}" stroke="#000" stroke-opacity=".15"/><path d="M-22,-488 L-33,-448 L-24,-444 L-3,-386 M22,-488 L33,-448 L24,-444 L3,-386" stroke="#000" stroke-opacity=".35" stroke-width="2" fill="none"/>${st.sq ? `<path d="M22,-420 L27,-432 L32,-424 L38,-430 L41,-420Z" fill="${st.sq}"/><path d="M20,-419 h23" stroke="#000" stroke-opacity=".4" stroke-width="2.5"/>` : ''}<path d="M-18,-486 L-4,-380 M18,-486 L4,-380" stroke="#000" stroke-opacity=".35" stroke-width="3"/>`;
   else if (st.k === 'bandh') torso = `<path d="M-58,-478 C-62,-420 -58,-330 -54,-256 L54,-256 C58,-330 62,-420 58,-478 C30,-492 -30,-492 -58,-478Z" fill="${st.c}" stroke="#000" stroke-opacity=".12" stroke-width="2"/><rect x="-17" y="-496" width="34" height="18" rx="5" fill="${st.c}" stroke="#000" stroke-opacity=".18" stroke-width="2"/><path d="M0,-480 L0,-258" stroke="#000" stroke-opacity=".18" stroke-width="2"/>${[-458, -420, -382, -344, -306].map(y => `<circle cx="5" cy="${y}" r="4.5" fill="#d6a640"/>`).join('')}<path d="M-46,-300 h26" stroke="#000" stroke-opacity=".15" stroke-width="2"/>${st.sash ? `<path d="M34,-486 C14,-420 -24,-330 -56,-272 L-32,-260 C-4,-320 36,-410 56,-474Z" fill="${st.sash}" stroke="#e8c069" stroke-width="3"/>` : ''}`;
   else if (st.k === 'kurta') torso = `<g class="hem"><path d="M-60,-310 C-61,-250 -63,-200 -66,-150 L66,-150 C63,-200 61,-250 60,-310Z" fill="${st.c}"/><path d="M-66,-160 L66,-160" stroke="${st.b}" stroke-width="6"/></g><path d="M-56,-478 C-60,-420 -60,-350 -60,-300 L60,-300 C60,-350 60,-420 56,-478 C30,-492 -30,-492 -56,-478Z" fill="${st.c}"/><path d="M0,-486 L0,-380" stroke="${st.b}" stroke-width="5"/><path d="M32,-486 C12,-430 -28,-360 -54,-300 L-36,-292 C-12,-350 26,-420 48,-480Z" fill="#fbf7ee" stroke="${st.b}" stroke-width="3"/>`;
   else if (st.k === 'student') torso = `<g class="hem"><path d="M-58,-310 C-62,-240 -68,-170 -72,-112 L72,-112 C68,-170 62,-240 58,-310Z" fill="${st.c}"/><path d="M-72,-114 L72,-114" stroke="${st.b}" stroke-width="7"/><path d="M-34,-300 L-40,-120 M34,-300 L40,-120" stroke="#000" stroke-opacity=".16" stroke-width="4"/></g><path d="M-52,-478 C-56,-420 -52,-360 -58,-300 L58,-300 C52,-360 56,-420 52,-478 C28,-494 -28,-494 -52,-478Z" fill="${st.c}"/><path d="M-50,-480 C-52,-420 -50,-330 -56,-190 L-30,-190 C-28,-320 -30,-420 -20,-488Z M50,-480 C52,-420 50,-330 56,-190 L30,-190 C28,-320 30,-420 20,-488Z" fill="${st.b}" stroke="#c9a24a" stroke-width="2"/><path d="M-16,-488 L0,-392 L16,-488" stroke="#c8102e" stroke-width="5" fill="none"/><rect x="-15" y="-394" width="30" height="40" rx="4" fill="#fff" stroke="#24508f" stroke-width="3"/><rect x="-7" y="-386" width="14" height="13" rx="3" fill="#8fa8cc"/><path d="M-9,-366 h18 M-9,-360 h12" stroke="#24508f" stroke-width="2"/>`;
+  else if (gown) torso = `<path d="M-54,-478 C-60,-420 -48,-370 -46,-318 L-52,-256 L52,-256 L46,-318 C48,-370 60,-420 54,-478 C30,-494 -30,-494 -54,-478Z" fill="${st.c}"/><path d="M-15,-506 L15,-506 L19,-482 L-19,-482Z" fill="${st.c}" stroke="#4a4854" stroke-width="2"/><path d="M0,-482 L0,-322 M-28,-486 C-22,-430 -20,-370 -20,-322 M28,-486 C22,-430 20,-370 20,-322" stroke="#4a4854" stroke-width="2.5" fill="none"/><path d="M-46,-318 h92" stroke="#4a4854" stroke-width="7"/><circle cy="-478" r="5" fill="#d6c28a" stroke="#7a6a3a"/>`;
   else torso = `<path d="M-54,-478 C-58,-420 -54,-350 -52,-262 L52,-262 C54,-350 58,-420 54,-478 C30,-494 -30,-494 -54,-478Z" fill="${st.bl}"/><path d="M-53,-392 C-30,-384 20,-372 53,-350 L54,-256 L-54,-256Z" fill="${st.c}"/><path d="M52,-482 C40,-492 24,-492 16,-488 C-4,-440 -36,-404 -55,-388 L-54,-300 C-14,-320 40,-372 58,-440Z" fill="${st.c}"/><path d="M16,-488 C-4,-440 -36,-404 -55,-388" stroke="${st.b}" stroke-width="9" fill="none"/><path d="M28,-486 C12,-430 -20,-384 -54,-362 M40,-486 C28,-424 -6,-366 -54,-334" stroke="#000" stroke-opacity=".16" stroke-width="4" fill="none"/><path d="M-20,-489 Q0,-480 20,-489" stroke="${st.b}" stroke-width="5" fill="none"/>`;
-  const girl = st.k === 'student';
+  const girl = st.k === 'student', hd = st.head ? headSVG(st) : null;
   const back = girl ? `<path d="M-32,-548 C-40,-500 -40,-470 -36,-440 C-22,-432 22,-432 36,-440 C40,-470 40,-500 32,-548Z" fill="${st.hair}"/>` : '';
   const hair = girl
     ? `<path d="M-33,-530 C-38,-592 38,-592 33,-530 C30,-556 14,-568 2,-572 C-12,-566 -29,-556 -33,-530Z" fill="${st.hair}"/>`
     : woman
     ? `<path d="M-33,-536 C-36,-590 36,-590 33,-536 C29,-568 -29,-568 -33,-536Z" fill="${st.hair}"/><path d="M31,-562 C46,-540 44,-510 34,-492" stroke="#fbf7ee" stroke-width="8" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/>`
     : `<path d="M-31,-546 C-33,-588 33,-588 31,-546 C27,-568 -27,-568 -31,-546Z" fill="${st.hair}"/>`;
-  return `<ellipse class="shd" cx="0" cy="0" rx="74" ry="13" fill="#000" opacity=".35"/>${legs}<g class="up">${back}${torso}<rect x="-11" y="-508" width="22" height="32" fill="${skin}"/><ellipse cx="0" cy="-540" rx="30" ry="36" fill="${skin}"/>${hair}<g class="face"><ellipse cx="-11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><ellipse cx="11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><path d="M-8,-520 q8,6 16,0" stroke="#5a2a1a" stroke-width="2.5" fill="none"/><path d="M0,-536 l-3,9 h5" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none"/>${woman || girl ? `<circle cy="-556" r="${girl ? 2.4 : 3.5}" fill="#c8102e"/>` : ''}</g>${arm('L')}${arm('R')}${girl ? '<g transform="translate(0,-312)"><ellipse cy="7" rx="72" ry="13" fill="#5c3a0c"/><ellipse cy="3" rx="72" ry="13" fill="url(#br)" stroke="#5c3a0c" stroke-width="1.5"/><ellipse cy="3" rx="60" ry="9.5" fill="url(#brv)" stroke="#6b4510" stroke-width="1.2"/><circle cx="-56" cy="4" r="6" fill="#ff8c1a"/><circle cx="-46" cy="9" r="6" fill="#ffd23f"/><circle cx="56" cy="4" r="6" fill="#ff8c1a"/><circle cx="46" cy="9" r="6" fill="#ffd23f"/></g>' : ''}<text class="pname" y="-612"></text></g>`;
+  return `<ellipse class="shd" cx="0" cy="0" rx="74" ry="13" fill="#000" opacity=".35"/>${legs}<g class="up">${hd ? hd.back : back}${hd && !gown ? `<path d="M-13,-512 h26 v24 q-13,11 -26,0Z" fill="${skin}"/><path d="M-13,-500 q13,10 26,0 v5 q-13,9 -26,0Z" fill="#000" opacity=".18"/>` : ''}${torso}${hd ? hd.front : `<rect x="-11" y="-508" width="22" height="32" fill="${skin}"/><ellipse cx="0" cy="-540" rx="30" ry="36" fill="${skin}"/>${hair}<g class="face"><ellipse cx="-11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><ellipse cx="11" cy="-542" rx="3" ry="4" fill="#1a0f0a"/><path d="M-8,-520 q8,6 16,0" stroke="#5a2a1a" stroke-width="2.5" fill="none"/><path d="M0,-536 l-3,9 h5" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none"/>${woman || girl ? `<circle cy="-556" r="${girl ? 2.4 : 3.5}" fill="#c8102e"/>` : ''}</g>`}${arm('L')}${arm('R')}${girl ? '<g transform="translate(0,-312)"><ellipse cy="7" rx="72" ry="13" fill="#5c3a0c"/><ellipse cy="3" rx="72" ry="13" fill="url(#br)" stroke="#5c3a0c" stroke-width="1.5"/><ellipse cy="3" rx="60" ry="9.5" fill="url(#brv)" stroke="#6b4510" stroke-width="1.2"/><circle cx="-56" cy="4" r="6" fill="#ff8c1a"/><circle cx="-46" cy="9" r="6" fill="#ffd23f"/><circle cx="56" cy="4" r="6" fill="#ff8c1a"/><circle cx="46" cy="9" r="6" fill="#ffd23f"/></g>' : ''}<text class="pname" y="-638"></text></g>`;
 }
 const chairSVG = `<path d="M-96,-150 L-96,-470 C-96,-500 96,-500 96,-470 L96,-150Z" fill="#f4f1ea" stroke="#d6cdbb" stroke-width="3"/><path d="M-72,-172 L-72,-446 C-72,-468 72,-468 72,-446 L72,-172Z" fill="#8a1c2c"/><path d="M-72,-446 C-72,-468 72,-468 72,-446" stroke="#c8942e" stroke-width="5" fill="none"/><rect x="-118" y="-262" width="30" height="132" rx="10" fill="#efe9de"/><rect x="88" y="-262" width="30" height="132" rx="10" fill="#efe9de"/><rect x="-80" y="-170" width="160" height="38" rx="9" fill="#8a1c2c"/><path d="M-80,-134 L80,-134 L86,0 L-86,0Z" fill="#ece6da"/><path d="M-80,-134 L80,-134" stroke="#c8942e" stroke-width="4"/>`;
 const SPOT = {x: 572, y: 660}, PATHY = 562, CHAIRY = 522;
 let figs = [], attendant = null;
 // four guests on stage; with more than four VIP wicks they take turns again
 const SEATS = [-80, -300, -520, -740];
-const figOf = w => figs[w % SEATS.length] || null;
+// seats 0-3 are the guests on stage; anyone else who is called walks in from the side
+const figOf = k => figs[k >= 0 && k < SEATS.length ? k : SEATS.length] || null;
+const castAt = k => (S.cast && S.cast[k]) || {name: '', look: 'bandh'};
+function drawPlates() {
+  $('plates').innerHTML = SEATS.map((x, k) => {
+    const n = castAt(k).name; if (!n) return '';
+    const w = n.split(/\s+/), L = ['']; const max = n.length > 15 ? Math.max(12, Math.ceil(n.length / 2) + 2) : 99;
+    w.forEach(t => { const c = L[L.length - 1]; if (c && (c + ' ' + t).length > max && L.length < 2) L.push(t); else L[L.length - 1] = (c + ' ' + t).trim(); });
+    const size = Math.min(26, 196 / (Math.max(...L.map(t => t.length)) * .56)), h = L.length * (size + 2) + 12;
+    return `<g transform="translate(${x},${CHAIRY + 18})"><rect x="-105" width="210" height="${h.toFixed(0)}" rx="5" fill="#2a1008" stroke="#c8942e" stroke-width="2.5"/>${L.map((t, i) => `<text class="nplate" font-size="${size.toFixed(1)}" y="${(5 + (i + .82) * (size + 2)).toFixed(1)}">${esc(t)}</text>`).join('')}</g>`;
+  }).join('');
+}
+let platesKey = '';
+function syncCast() {
+  if (!figs.length) return;
+  const k = JSON.stringify(S.cast); if (k !== platesKey) { platesKey = k; drawPlates(); }
+  SEATS.forEach((x, i) => { const f = figs[i], lk = castAt(i).look; if (f.look !== lk && f.state === 'seat') { f.el.remove(); figs[i] = seatFig(i); } });
+}
+const seatFig = i => { const lk = castAt(i).look, st = lookOf(lk); return mkFig(i, st, st.skin, {x: SEATS[i], y: CHAIRY, look: lk}); };
 function mkFig(i, st, skin, o) {
   const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pp'); g.innerHTML = personSVG(st, skin); $('pback').appendChild(g);
   const q = s => g.querySelector(s);
@@ -488,7 +554,8 @@ function mkFig(i, st, skin, o) {
 function buildPeople() {
   $('pback').innerHTML = ''; $('pfront').innerHTML = '';
   $('chairs').innerHTML = SEATS.map(x => `<g transform="translate(${x},${CHAIRY}) scale(${depth(CHAIRY).toFixed(3)})">${chairSVG}</g>`).join('');
-  figs = SEATS.map((x, i) => mkFig(i, STY[i], SKIN[(i * 5 + 1) % SKIN.length], {x, y: CHAIRY}));
+  figs = SEATS.map((x, i) => seatFig(i));
+  figs.push(mkFig(9, LOOKS.bandh, LOOKS.bandh.skin, {x: 1800, y: PATHY, extra: 1}));
   // a college student stands to the right of the lamp, holding the brass plate with the lighting lamp
   attendant = mkFig(50, STUDENT, '#b57b52', {x: 758, y: 690, sit: 0, lookS: -.6, carry: 1, state: 'attend'});
 }
@@ -562,6 +629,7 @@ function pose(f, now) {
   f.aL.setAttribute('transform', `translate(-52,-472) rotate(${uL.toFixed(1)}) scale(1,${zL.toFixed(3)})`); f.fL.setAttribute('transform', `translate(0,118) scale(1,${(1 / zL).toFixed(3)}) rotate(${eL.toFixed(1)}) scale(1,${zL.toFixed(3)})`);
   f.aR.setAttribute('transform', `translate(52,-472) rotate(${uR.toFixed(1)}) scale(1,${zR.toFixed(3)})`); f.fR.setAttribute('transform', `translate(0,118) scale(1,${(1 / zR).toFixed(3)}) rotate(${eR.toFixed(1)}) scale(1,${zR.toFixed(3)})`);
   if (f.label.textContent !== f.name) f.label.textContent = f.name;
+  if (f.extra) f.el.style.display = f.state === 'seat' ? 'none' : '';
   const par = f.y > 600 ? $('pfront') : $('pback'); if (f.el.parentNode !== par) par.appendChild(f.el);
 }
 function walkTo(f, x, y, gen) {
@@ -624,12 +692,13 @@ async function goSeat(f, instant) {
 let actCall = null, actFig = null, actW = -1, hadLit = false;
 function stageActors(fresh) {
   if (!figs.length) buildPeople();
+  syncCast();
   const anyLit = S.lit.some(Boolean);
   if (!anyLit && hadLit) figs.forEach(f => goSeat(f, true));
   hadLit = anyLit;
   if (S.call && S.call.id !== actCall) {
     if (actFig && !S.lit[actW]) goSeat(actFig);
-    actCall = S.call.id; actW = S.call.wick; actFig = figOf(actW);
+    actCall = S.call.id; actW = S.call.wick; actFig = figOf(S.call.seat);
     if (actFig) goLamp(actFig, S.call.name, first);
   } else if (!S.call && actCall) {
     if (actFig && !S.lit[actW] && !fresh.includes(actW)) goSeat(actFig);
@@ -638,7 +707,7 @@ function stageActors(fresh) {
   // a lit VIP wick whose figure is still seated (page loaded late) stays seated
 }
 function figReady(i) {
-  const f = figOf(i); if (!f || i === lastW()) return Promise.resolve(null);
+  const f = figOf(S.lit[i] ? S.lit[i].seat : -1); if (!f || i === lastW()) return Promise.resolve(null);
   if (f.state === 'seat') { goLamp(f, S.lit[i] ? S.lit[i].name : '', false); }
   return Promise.race([f.ready || Promise.resolve(), wait(12000)]).then(() => f);
 }
@@ -862,7 +931,7 @@ const LS = 1.25;  // carried lamp scale on the stage
 function wantCarry() {
   if (S.ended) return null;
   if (allLit()) return null;
-  if (myCall() && sent !== S.call.id && (figOf(S.call.wick) || {}).state === 'lamp') return {k: 'call', id: S.call.id, wick: S.call.wick};
+  if (myCall() && sent !== S.call.id && (figOf(S.call.seat) || {}).state === 'lamp') return {k: 'call', id: S.call.id, wick: S.call.wick};
   if (S.all && !S.cdLeft && sent !== S.all.id && dismissed !== S.all.id && (!host || S.hostWants === S.all.id)) return {k: 'all', id: S.all.id, wick: S.all.wick};
   return null;
 }
@@ -939,12 +1008,55 @@ $('help').addEventListener('click', () => {
 });
 
 /* host panel */
+const devs = {}; let devKey = '', castPosted = false;
+$('cast').innerHTML = [0, 1, 2, 3].map(k => `<li data-k="${k}"><div class="pic"></div><div class="f">
+  <input class="cn" maxlength="60" placeholder="Guest ${k + 1} name" aria-label="Guest ${k + 1} name">
+  <select class="cl" aria-label="Guest ${k + 1} character">${Object.entries(LOOKS).map(([v, o]) => `<option value="${v}">${esc(o.label)}</option>`).join('')}</select>
+  <select class="cd" aria-label="Who drags the lamp for guest ${k + 1}"></select>
+  <button type="button" data-seat="${k}"></button></div></li>`).join('');
+const castRows = [...$('cast').children];
+let castT = null;
+function sendCast(delay) {
+  clearTimeout(castT);
+  castT = setTimeout(flushCast, delay);
+}
+function flushCast() {
+    clearTimeout(castT); castT = null;
+    const cast = castRows.map(r => ({name: r.querySelector('.cn').value.trim(), look: r.querySelector('.cl').value}));
+    store.set('lamp-cast', JSON.stringify(cast)); return post('cast', {cast});
+}
+$('cast').addEventListener('input', e => { if (e.target.matches('.cn')) sendCast(400); });
+$('cast').addEventListener('change', e => {
+  if (e.target.matches('.cl')) sendCast(0);
+  else if (e.target.matches('.cd')) { devs[e.target.closest('li').dataset.k] = e.target.value; renderPanel(); }
+});
+// the phone for a guest: the host's choice, else whoever joined under the same name, else the host's screen
+const nameKey = n => String(n || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+function devFor(k) {
+  const on = roster.filter(r => r.on && r.name), d = devs[k];
+  if (d === 'host' || on.some(r => r.id === d)) return d;
+  const n = nameKey(castAt(k).name), m = n && on.find(r => nameKey(r.name) === n);
+  return m ? m.id : 'host';
+}
+function renderCast(free) {
+  castRows.forEach((r, k) => {
+    const c = castAt(k), q = s => r.querySelector(s), lit = S.lit.some(L => L && L.seat === k), now = S.call && S.call.seat === k;
+    if (!castT && document.activeElement !== q('.cn')) q('.cn').value = c.name;
+    if (!castT && document.activeElement !== q('.cl')) q('.cl').value = lookOf(c.look) === LOOKS[c.look] ? c.look : 'bandh';
+    if (r.dataset.look !== c.look) { r.dataset.look = c.look; const st = lookOf(c.look); q('.pic').innerHTML = `<svg viewBox="-62 -628 124 163" aria-hidden="true">${personSVG(st, st.skin).replace(/<g class="a[LR]">/g, m => m.replace('>', ' transform="translate(0,900)">'))}</svg>`; }
+    const opts = '<option value="host">I drag it on my screen</option>' + roster.filter(x => x.on && x.name).map(x => `<option value="${esc(x.id)}">${esc(x.name)}'s phone</option>`).join('');
+    if (r.dataset.opts !== opts) { r.dataset.opts = opts; q('.cd').innerHTML = opts; }
+    q('.cd').value = devFor(k);
+    const b = q('button'); b.textContent = lit ? 'Lit' : now ? 'Lighting now' : 'Call to light'; b.disabled = lit || !free || !c.name; b.className = lit ? '' : 'pri';
+  });
+}
 function renderPanel() {
   if (document.activeElement !== $('ti')) $('ti').value = S.title;
   if (document.activeElement !== $('su')) $('su').value = S.sub;
   $('nw').value = String(S.n); $('tog').checked = S.together;
   const free = nextFree() !== -1 && !S.all && !S.call;
   const litNames = new Set(S.lit.filter(Boolean).map(L => L.name));
+  renderCast(free);
   $('callnow').innerHTML = S.call ? `<p class="note" style="color:var(--ink)">Now lighting: <b>${esc(S.call.name)}</b> · wick ${S.call.wick + 1}</p><button id="cx" type="button">Cancel this call</button>` : '';
   const on = roster.filter(r => r.on || litNames.has(r.name));
   $('roster').innerHTML = on.length ? on.map(r => {
@@ -975,7 +1087,12 @@ $('panel').addEventListener('click', e => {
   else if (b.id === 'drone') toggleDrone();
   else if (b.id === 'cx') post('cancel');
   else if (b.id === 'copy') { navigator.clipboard && navigator.clipboard.writeText(joinUrl).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy link', 1500); }).catch(() => {}); }
-  else if (b.dataset.call) post('call', {gid: b.dataset.call});
+  else if (b.dataset.seat) { const k = +b.dataset.seat; (castT ? flushCast() : Promise.resolve()).then(() => post('call', {gid: devFor(k), seat: k})); }
+  else if (b.dataset.call) {
+    // someone whose name is on the stage list walks up as their own character
+    const n = nameKey((roster.find(r => r.id === b.dataset.call) || {}).name), k = n ? [0, 1, 2, 3].findIndex(i => nameKey(castAt(i).name) === n && !S.lit.some(L => L && L.seat === i)) : -1;
+    post('call', {gid: b.dataset.call, seat: k});
+  }
   else if (b.dataset.light) { const n = manual[+b.dataset.light]; if (n) post('call', {gid: 'host', name: n}); }
   else if (b.dataset.del) { manual.splice(+b.dataset.del, 1); store.set('lamp-manual', JSON.stringify(manual)); renderPanel(); }
 });
@@ -1029,7 +1146,10 @@ function connect() {
     if (!S.all) { sent = sent && S.call && S.call.id === sent ? sent : (S.call ? sent : null); }
     if (S.cdLeft && !prevCd) runCd(S.cdLeft);
     if (typeof S.now === 'number') clockOff = S.now - Date.now();
-    gotState = true; render(); applyMusic();
+    gotState = true;
+    // the server forgets names when it restarts; this browser puts them back
+    if (host && !S.castSet && !castPosted) { castPosted = true; try { const c = JSON.parse(store.get('lamp-cast') || 'null'); if (Array.isArray(c)) post('cast', {cast: c}); } catch (x) {} } else if (S.castSet) castPosted = false;
+    render(); applyMusic();
   });
   es.addEventListener('roster', e => { roster = JSON.parse(e.data); if (host) renderPanel(); });
   es.addEventListener('pos', e => { try { const d = JSON.parse(e.data); others = {c: Array.isArray(d.c) ? d.c.slice(0, 150) : [], h: Array.isArray(d.h) ? d.h : []}; drawHands(); } catch (x) {} });

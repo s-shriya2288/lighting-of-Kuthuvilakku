@@ -6,6 +6,8 @@ const KEY = process.env.HOST_KEY || crypto.randomBytes(4).toString('hex');
 const PAGE = fs.readFileSync(path.join(__dirname, 'index.html'));
 const MAX_GUESTS = 2000;
 
+// the guests seated on stage, first seat nearest the lamp; the host changes names and characters
+let CAST = [{name: 'Chief Guest', look: 'chief'}, {name: 'Marie Curie', look: 'curie'}, {name: 'C. V. Raman', look: 'raman'}, {name: 'Kalpana Chawla', look: 'chawla'}], castSet = false;
 let S = fresh();
 function fresh() {
   return {v: Date.now(), title: 'Next Gen Learning Ecosystems', sub: '25 – 26 February 2027', n: 5, together: true,
@@ -42,7 +44,7 @@ function checkKey(req, key) {
 setInterval(() => { const now = Date.now(); for (const [ip, f] of fails) if (f.until && f.until < now) fails.delete(ip); }, 60000);
 
 function pub() {
-  return {v: S.v, title: S.title, sub: S.sub, n: S.n, together: S.together, lit: S.lit, call: S.call, all: S.all, ended: S.ended,
+  return {v: S.v, title: S.title, sub: S.sub, n: S.n, together: S.together, lit: S.lit, call: S.call, all: S.all, ended: S.ended, cast: CAST, castSet,
     cdLeft: S.cdEnd ? Math.max(0, S.cdEnd - Date.now()) : 0, hostHeld: S.hostHeld, holders: holders(),
     online: [...guests.values()].filter(g => g.conns > 0).length, music: S.music, now: Date.now()};
 }
@@ -76,7 +78,7 @@ setInterval(() => { const t = Date.now() - 30 * 60 * 1000; for (const [id, g] of
 function lightWick(i, name) {
   if (i == null || i < 0 || i >= S.n || S.lit[i] || i === lastW()) i = nextFree();
   if (i === -1) return;
-  S.lit[i] = {name: clean(name, 60) || 'Guest'};
+  S.lit[i] = {name: clean(name, 60) || 'Guest', seat: S.call ? S.call.seat : -1};
   S.call = null; host.x = host.y = null; for (const g of guests.values()) g.x = g.y = null; bcast();
 }
 function endAll() { S.all = null; S.cdEnd = 0; S.hostHeld = false; for (const g of guests.values()) g.held = false; clearTimeout(cdTimer); }
@@ -118,11 +120,19 @@ function act(b, isHost) {
       if (S.all && S.all.wick !== lastW()) endAll();
       break;
     }
+    case 'cast': {
+      if (!Array.isArray(b.cast)) break;
+      CAST = CAST.map((c, i) => { const n = b.cast[i]; return n && typeof n === 'object' ? {name: clean(n.name, 60), look: /^[a-z]{1,12}$/.test(n.look) ? n.look : c.look} : c; });
+      castSet = true; break;
+    }
     case 'call': {
       const w = nextFree(); if (w === -1 || S.all || S.ended) break;
+      const seat = [0, 1, 2, 3].includes(b.seat) ? b.seat : -1;
+      if (seat !== -1 && S.lit.some(L => L && L.seat === seat)) return {ok: false, error: 'already lit'};
       const tgt = b.gid === 'host' ? {name: b.name} : guests.get(b.gid);
       if (!tgt) break;
-      S.call = {id: rid(), gid: b.gid === 'host' ? 'host' : b.gid, name: clean(b.gid === 'host' ? b.name : tgt.name, 60) || 'Guest', wick: w};
+      if (seat !== -1) { S.call = {id: rid(), gid: b.gid, name: CAST[seat].name || 'Guest', wick: w, seat}; break; }
+      S.call = {id: rid(), gid: b.gid === 'host' ? 'host' : b.gid, name: clean(b.gid === 'host' ? b.name : tgt.name, 60) || 'Guest', wick: w, seat: -1};
       break;
     }
     case 'cancel': S.call = null; break;
